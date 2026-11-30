@@ -32,6 +32,12 @@ const CATEGORIES = [
     ['key' => 'galerie',     'label' => 'Galerie photo',        'tone' => 'culture'],
     ['key' => 'video',       'label' => 'Vidéo',                'tone' => 'culture'],
     ['key' => 'radio',       'label' => 'Radio & audio',        'tone' => 'culture'],
+    // Revue de presse : affichée en tête de la page Actualités (et non dans les listes d'articles)
+    ['key' => 'revue-diplomatie', 'label' => 'Revue de presse · Diplomatie', 'tone' => 'diplomatie'],
+    ['key' => 'revue-somalie', 'label' => 'Revue de presse · Relations avec la Somalie', 'tone' => 'diplomatie'],
+    ['key' => 'revue-region', 'label' => 'Revue de presse · Corne de l’Afrique', 'tone' => 'diplomatie'],
+    ['key' => 'revue-interieur', 'label' => 'Revue de presse · Politique intérieure', 'tone' => 'diplomatie'],
+    ['key' => 'revue-societe', 'label' => 'Revue de presse · Société & santé', 'tone' => 'culture'],
 ];
 
 const SECTION_ALIASES = ['accueil' => 'news', 'qui-sommes-nous' => 'association', 'notre-but' => 'association', 'appel-cotisation' => 'bulletin-adhesion', 'radios' => 'videos'];

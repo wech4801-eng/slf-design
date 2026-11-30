@@ -18,7 +18,7 @@
 
   const el = {
     title: $('#title'), chapeau: $('#chapeau'), content: $('#content'), coverAlt: $('#cover-alt'),
-    author: $('#author'), category: $('#category'), publishAt: $('#publish-at'), eventDate: $('#event-date'),
+    author: $('#author'), category: $('#category'), publishAt: $('#publish-at'), eventDate: $('#event-date'), dateLabel: $('#date-label'),
     seoTitle: $('#seo-title'), metaDesc: $('#meta-desc'), slug: $('#slug'),
     primary: $('#btn-primary'), secondary: $('#btn-secondary'), preview: $('#btn-preview'),
   };
@@ -64,6 +64,7 @@
       attachments: state.attachments.map((d) => ({ ...d })),
       publishAt: fromLocalInput(el.publishAt.value),
       eventDate: el.eventDate.value,
+      dateLabel: el.dateLabel ? el.dateLabel.value.trim() : '',
       seoTitle: el.seoTitle.value.trim(),
       metaDesc: el.metaDesc.value.trim(),
       slug: el.slug.value.trim(),
@@ -79,8 +80,10 @@
     el.coverAlt.value = a.coverAlt || '';
     el.author.value = a.author || '';
     el.category.value = a.categoryKey || '';
+    const hr = document.getElementById('hint-revue'); if (hr) hr.hidden = !(a.categoryKey || '').startsWith('revue-');
     el.publishAt.value = a.status === 'planifié' && a.publishAt ? toLocalInput(a.publishAt) : '';
     el.eventDate.value = a.eventDate || '';
+    if (el.dateLabel) el.dateLabel.value = a.dateLabel || '';
     el.seoTitle.value = a.seoTitle || '';
     el.metaDesc.value = a.metaDesc || '';
     el.slug.value = a.slug || '';
@@ -297,6 +300,8 @@
   }
   $('#sections').addEventListener('change', (e) => { state.section = e.target.value; changed(); });
   el.category.insertAdjacentHTML('beforeend', CFG.CATEGORIES.map((c) => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join(''));
+  // Revue de presse : rappel de ce que deviennent le titre, le résumé, la date et les sources
+  el.category.addEventListener('change', () => { const h = document.getElementById('hint-revue'); if (h) h.hidden = !el.category.value.startsWith('revue-'); });
 
   // ── 6. Galerie et vidéos ──────────────────────────────────────────────────
   function renderGallery() {

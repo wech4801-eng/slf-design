@@ -203,6 +203,8 @@ function normalize_article(array $input, ?array $existing): array
         'status' => $status,
         'publishAt' => $publishAt,
         'eventDate' => event_date($input['eventDate'] ?? ''),
+        // Revue de presse : date écrite telle qu'affichée quand elle est approximative (« Octobre 2026 », « 15-16 novembre 2026 »)
+        'dateLabel' => plain($input['dateLabel'] ?? '', 80),
         'seoTitle' => plain($input['seoTitle'] ?? '', 80),
         'metaDesc' => plain($input['metaDesc'] ?? '', 220),
         'gallery' => $gallery,
@@ -265,6 +267,7 @@ function article_full(array $a, bool $admin): array
         'seoTitle' => $a['seoTitle'] ?? '',
         'metaDesc' => $a['metaDesc'] ?? '',
         'eventDate' => $a['eventDate'] ?? '',
+        'dateLabel' => $a['dateLabel'] ?? '',
         'createdAt' => $a['createdAt'] ?? null,
         'updatedAt' => $a['updatedAt'] ?? null,
     ];
@@ -275,13 +278,28 @@ function by_date_desc(array $x, array $y): int
     return ts(article_date($y)) <=> ts(article_date($x));
 }
 
-/** Articles visibles du public, du plus récent au plus ancien (résumés). */
+/** Brève de la revue de presse (thème « Revue de presse · … ») : affichée dans le bloc de la page Actualités. */
+function is_revue(array $a): bool
+{
+    return str_starts_with((string) ($a['categoryKey'] ?? ''), 'revue-');
+}
+
+/** Brèves publiées de la revue de presse, de la plus récente à la plus ancienne (articles complets). */
+function revue_articles(): array
+{
+    $now = time();
+    $list = array_values(array_filter(all_articles(), static fn ($a) => is_revue($a) && is_public($a, $now)));
+    usort($list, 'by_date_desc');
+    return $list;
+}
+
+/** Articles visibles du public, du plus récent au plus ancien (résumés), hors brèves de la revue de presse. */
 function public_articles(): array
 {
     static $list = null;
     if ($list === null) {
         $now = time();
-        $pub = array_values(array_filter(all_articles(), static fn ($a) => is_public($a, $now)));
+        $pub = array_values(array_filter(all_articles(), static fn ($a) => !is_revue($a) && is_public($a, $now)));
         usort($pub, 'by_date_desc');
         $list = array_map(static fn ($a) => article_summary($a, false), $pub);
     }

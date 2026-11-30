@@ -173,6 +173,7 @@
             </label>
             <label class="field" for="category"><span>Thème</span>
               <select class="select" id="category"><option value="">Aucun thème particulier</option></select>
+              <small class="hint" id="hint-revue" hidden>Revue de presse : la brève s’affiche en tête de la page Actualités, et non dans la liste des articles. Le titre et le résumé (chapeau) sont repris tels quels ; indiquez la date du fait dans « Date de l’événement raconté » et mettez les sources en liens dans le texte (par exemple « Sources : Al Jazeera »).</small>
               <small class="hint">Affiché en petite étiquette de couleur.</small>
             </label>
           </div>
@@ -184,6 +185,10 @@
             <label class="field" for="event-date"><span>Date de l’événement raconté</span>
               <input class="input" id="event-date" type="date" style="max-width:220px">
               <small class="hint">Pour un article sur un événement passé (un tournoi, une cérémonie…) : c’est cette date qui s’affiche sur le site et qui range l’article parmi les autres. Laissez vide pour afficher la date de publication.</small>
+            </label>
+            <label class="field" for="date-label"><span>Date affichée, si elle est approximative <small>(revue de presse, facultatif)</small></span>
+              <input class="input" id="date-label" type="text" maxlength="80" placeholder="Par exemple : Octobre 2026, ou 15-16 novembre 2026">
+              <small class="hint">Remplace la date dans la revue de presse de la page Actualités ; la date ci-dessus sert toujours au classement.</small>
             </label>
           </div>
         </details>

@@ -102,6 +102,7 @@ function render_page(string $src, string $page, bool $admin): array
     $html = str_replace('<!--HELLOASSO-->', adhesion_block(), $html);
     if (str_contains($html, '<!--ADHESION-') || str_contains($html, '<!--COTISATION')) $html = adhesion_placeholders($html);
     $html = str_replace('<!--RDV-->', rdv_block(), $html);
+    if (str_contains($html, '<!--REVUE-DEBUT-->')) $html = revue_block($html);
     if (str_contains($html, '<!--BULLETIN-')) {
         [$bouton, $etape] = bulletin_parts();
         $html = str_replace(['<!--BULLETIN-BOUTON-->', '<!--BULLETIN-ETAPE-->'], [$bouton, $etape], $html);
@@ -323,6 +324,37 @@ function rdv_block(): string
     }
     usort($items, static fn ($a, $b) => $a[0] <=> $b[0]);
     return '<ul class="rdv-list" style="list-style:none;padding:0">' . implode('', array_column($items, 1)) . '</ul>';
+}
+
+/**
+ * Revue de presse de la page Actualités : les brèves publiées dans l'espace de gestion (thème « Revue de presse · … »)
+ * remplacent le contenu placé entre <!--REVUE-DEBUT--> et <!--REVUE-FIN-->, ainsi que la date de mise à jour du bloc.
+ * Tant qu'aucune brève n'est publiée, le contenu écrit dans la page reste affiché.
+ */
+function revue_block(string $html): string
+{
+    $list = revue_articles();
+    if (!$list) return $html;
+    $labels = ['diplomatie' => 'Diplomatie', 'somalie' => 'Relations avec la Somalie', 'region' => 'Corne de l’Afrique',
+               'interieur' => 'Politique intérieure', 'societe' => 'Société &amp; santé'];
+    $out = '';
+    $maj = 0;
+    foreach ($list as $a) {
+        $theme = substr((string) $a['categoryKey'], strlen('revue-'));
+        if (!isset($labels[$theme])) $theme = 'diplomatie';
+        $t = ts(article_date($a));
+        $maj = max($maj, ts($a['updatedAt'] ?? null), ts($a['publishedAt'] ?? null));
+        $out .= "\n    <article data-cat=\"" . $theme . "\">\n"
+            . '      <div class="slf-meta"><span class="slf-tag">' . $labels[$theme] . '</span><time datetime="' . date('Y-m-d', $t) . '">' . ((($a['dateLabel'] ?? '') !== '') ? esc_html($a['dateLabel']) : date_fr($t)) . "</time></div>\n"
+            . '      <h3>' . esc_html($a['title']) . "</h3>\n"
+            . (($a['chapeau'] ?? '') !== '' ? '      <p>' . esc_html($a['chapeau']) . "</p>\n" : '')
+            . (trim(strip_tags((string) ($a['content'] ?? ''))) !== '' ? '      <div class="slf-sources">' . $a['content'] . "</div>\n" : '')
+            . '    </article>';
+    }
+    // Contenu déjà filtré à l'enregistrement (sanitize) ; le rappel évite toute interprétation de « $ » dans le remplacement
+    $html = preg_replace_callback('~<!--REVUE-DEBUT-->.*?<!--REVUE-FIN-->~s', static fn () => '<!--REVUE-DEBUT-->' . $out . "\n    <!--REVUE-FIN-->", $html, 1) ?? $html;
+    if ($maj) $html = preg_replace_callback('~<!--REVUE-MAJ-->.*?<!--/REVUE-MAJ-->~s', static fn () => '<!--REVUE-MAJ-->' . date_fr($maj) . '<!--/REVUE-MAJ-->', $html, 1) ?? $html;
+    return $html;
 }
 
 /** Date de mise à jour d'une page : le fichier lui-même, ou le plus récent article qu'elle affiche. */
