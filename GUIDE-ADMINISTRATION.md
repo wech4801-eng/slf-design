@@ -7,7 +7,8 @@ navigateur (ordinateur, tablette ou téléphone).
 
 1. Ouvrez l’adresse du site suivie de **/admin**, par exemple `www.aslf-france.org/admin`.
 2. Tapez l’**identifiant** (au départ : `admin`) et le **mot de passe** de l’association, puis **Se connecter**.
-3. Vous restez connecté 30 jours sur cet appareil.
+3. Si vous avez activé le **code à usage unique**, tapez ensuite le code à 6 chiffres affiché par l’application de votre téléphone.
+4. Par sécurité, vous êtes **déconnecté après 30 minutes sans activité** : il suffit de vous reconnecter.
 
 Identifiant ou mot de passe oublié : demandez-les à la personne qui s’occupe du site. L’identifiant et le mot de passe se changent dans **Réglages**.
 
@@ -116,6 +117,42 @@ le mois de l’adhésion. Si vous cochez **Envoyer les rappels par e-mail**, le 
   articles rangés dans la rubrique **Actions réalisées**. Pour qu’un nouvel événement y
   apparaisse : écrivez l’article, rangez-le dans **Actions réalisées** et indiquez la
   **date de l’événement**.
+
+## Publier une brève dans la revue de presse
+
+Les brèves de la page **Actualités** (bloc « Actualités du Somaliland ») se publient comme un article :
+1. **Articles** → **Nouvel article**.
+2. Titre de la brève, puis un résumé d’une ou deux phrases dans le **chapeau**.
+3. Dans le texte : les sources, en liens (par exemple « Sources : Al Jazeera »).
+4. **Thème** : choisissez une ligne « **Revue de presse · …** » (Diplomatie, Relations avec la Somalie, Corne
+   de l’Afrique, Politique intérieure, Société & santé). La brève va alors dans le bloc de la page Actualités,
+   et non dans la liste des articles.
+5. **Date de l’événement** : la date du fait. Si elle est approximative (« Octobre 2026 »), écrivez-la aussi dans
+   « Date affichée ».
+6. **Publier**. Ne recopiez jamais l’article d’un journal : le titre, le lien et votre propre résumé suffisent.
+
+## Tenir l’agenda
+
+Menu **Agenda** : titre, date, heure (facultative), lieu et lien d’inscription (facultatif), puis **Ajouter**.
+Le rendez-vous s’affiche sur l’accueil avec le 18 mai et le 26 juin, disparaît tout seul une fois passé, et
+Google le reconnaît comme un événement.
+
+## Comptes, rôles et sécurité
+
+- **Rôles** (Réglages → Comptes d’accès, réservé aux administrateurs) :
+  - **Administrateur** : tout, dont les comptes, la sécurité et la sauvegarde ;
+  - **Trésorier** : membres, cotisations, relevé bancaire, adhésion en ligne et messages ;
+  - **Rédacteur** : articles, photos, agenda et messages.
+  Il reste toujours au moins un administrateur.
+- **Code à usage unique** (Réglages → Code à usage unique) : installez Google Authenticator, Microsoft
+  Authenticator ou Aegis, tapez la clé affichée, puis le premier code. **Notez les 10 codes de secours** : chacun
+  permet une connexion si vous perdez votre téléphone. Téléphone perdu et plus de codes : un administrateur
+  clique sur « Retirer son code » dans Comptes d’accès.
+- **Journal des actions** (Réglages, administrateurs) : qui a fait quoi et quand (connexions, articles,
+  membres, paiements, réglages…).
+- **Déconnexion automatique** après 30 minutes sans activité.
+- Les articles n’affichent que des **images envoyées sur le site** : une image copiée depuis un autre site est
+  retirée à l’enregistrement.
 
 ## Sauvegarder
 

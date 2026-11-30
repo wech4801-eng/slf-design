@@ -18,7 +18,7 @@
       </div>
     </div>
 
-    <section class="section" aria-labelledby="h-backup">
+    <section class="section" aria-labelledby="h-backup" data-roles="administrateur">
       <h2 id="h-backup">Sauvegarde</h2>
       <p class="lead" id="backup-lead">Le site fait tout seul une copie de sécurité chaque jour et garde les 30 derniers jours. Vous pouvez aussi télécharger une copie complète (articles, membres et photos) pour la garder sur votre ordinateur ou une clé USB.</p>
       <p id="last-backup" class="hint" style="margin-bottom:16px"></p>
@@ -54,7 +54,13 @@
       </form>
     </section>
 
-    <section class="section" aria-labelledby="h-comptes">
+    <section class="section" aria-labelledby="h-2fa">
+      <h2 id="h-2fa">Code à usage unique</h2>
+      <p class="lead">En plus du mot de passe, un code à 6 chiffres donné par une application de votre téléphone (Google Authenticator, Microsoft Authenticator, Aegis…) est demandé à chaque connexion. Même si quelqu’un découvre votre mot de passe, il ne peut pas entrer sans votre téléphone.</p>
+      <div id="tfa" aria-live="polite"><p class="hint">Chargement…</p></div>
+    </section>
+
+    <section class="section" aria-labelledby="h-comptes" data-roles="administrateur">
       <h2 id="h-comptes">Comptes d’accès</h2>
       <p class="lead">Chaque personne qui gère le site a son propre identifiant et son propre mot de passe. Il en faut au moins deux, pour ne jamais perdre l’accès.</p>
       <div id="comptes" aria-live="polite"><p class="hint">Chargement…</p></div>
@@ -65,12 +71,20 @@
           <small class="hint">Un pseudo ou son adresse e-mail (lettres, chiffres, . _ - @ +).</small></label>
         <label class="field"><span>Son mot de passe de départ</span><input class="input" type="text" name="password" autocomplete="off" minlength="10" required>
           <small class="hint">Au moins 10 caractères. Transmettez-le-lui de vive voix ; elle pourra le changer dans Réglages.</small></label>
+        <label class="field"><span>Son rôle</span><select class="select" name="role"><option value="redacteur">Rédacteur</option><option value="tresorier">Trésorier</option><option value="administrateur">Administrateur</option></select>
+          <small class="hint">Rédacteur : articles, photos, agenda et messages. Trésorier : membres, cotisations, adhésion en ligne et messages. Administrateur : tout, dont les comptes et la sécurité.</small></label>
         <label class="field"><span>Votre mot de passe actuel (pour confirmer)</span><input class="input" type="password" name="current" autocomplete="current-password" required></label>
         <button class="btn btn-primary" type="submit" id="compte-save">Créer le compte</button>
       </form>
     </section>
 
-    <section class="section" aria-labelledby="h-site">
+    <section class="section" aria-labelledby="h-journal" data-roles="administrateur">
+      <h2 id="h-journal">Journal des actions</h2>
+      <p class="lead">Qui a fait quoi dans l’espace de gestion, et quand : connexions, articles, membres, paiements, réglages… (les 300 dernières actions).</p>
+      <div id="journal" aria-live="polite" style="max-height:440px;overflow:auto"><p class="hint">Chargement…</p></div>
+    </section>
+
+    <section class="section" aria-labelledby="h-site" data-roles="administrateur">
       <h2 id="h-site">Alertes, HelloAsso et bulletin</h2>
       <form id="site-form" novalidate style="max-width:560px">
         <div class="notice notice-error" id="site-error" role="alert" hidden><svg class="i" aria-hidden="true"><use href="icons.svg?v=1#triangle-alert"></use></svg><div id="site-error-text"></div></div>
@@ -88,7 +102,7 @@
       </form>
     </section>
 
-    <section class="section" aria-labelledby="h-adh">
+    <section class="section" aria-labelledby="h-adh" data-roles="administrateur tresorier">
       <h2 id="h-adh">Adhésion en ligne par virement</h2>
       <p class="lead">Les visiteurs remplissent un formulaire sur la page « Adhérer / Faire un don » : ils reçoivent aussitôt leur numéro d’adhérent (par exemple <strong id="adh-exemple">ASLF-2026-0001</strong>) et les coordonnées bancaires de l’association, avec ce numéro comme référence du virement. Le RIB n’apparaît sur le site qu’après l’inscription, et il n’est écrit nulle part ailleurs que dans ces réglages.</p>
       <form id="adh-form" novalidate style="max-width:560px">
@@ -115,7 +129,7 @@
       </form>
     </section>
 
-    <section class="section" aria-labelledby="h-secu">
+    <section class="section" aria-labelledby="h-secu" data-roles="administrateur">
       <h2 id="h-secu">Sécurité</h2>
       <p class="lead">Le site bloque tout seul, pendant 30 minutes à 1 heure, les adresses qui s’acharnent : 5 mots de passe faux en 15 minutes, robots qui cherchent des failles, ou plus de 180 requêtes en une minute. Les blocages se lèvent d’eux-mêmes.</p>
       <div id="bans" aria-live="polite"><p class="hint">Chargement…</p></div>
@@ -152,7 +166,7 @@
   <script src="admin.js?v=1"></script>
   <script>
     (function () {
-      const { api, toast, esc, frDate, formatBytes, setBusy, logout, $ } = window.ASLF;
+      const { api, toast, esc, frDate, formatBytes, setBusy, logout, session, $ } = window.ASLF;
       const form = $('#pw-form');
 
       $('#show-pw').addEventListener('change', (e) => {
@@ -203,11 +217,22 @@
           const list = await api('GET', '/api/admin/comptes');
           $('#comptes').innerHTML = list.map((c) => `<div class="video-row">
               <span><strong>${esc(c.identifiant)}</strong>${c.moi ? ' <small class="hint" style="display:inline">(vous)</small>' : ''}
-                <small class="hint" style="display:block">${c.derniereConnexion ? 'Dernière connexion ' + esc(frDate(c.derniereConnexion, true)) : 'Jamais connecté'}</small></span>
-              ${c.moi || list.length < 2 ? '' : `<button class="btn btn-ghost danger" type="button" data-del-compte="${c.id}" data-nom="${esc(c.identifiant)}">Retirer l’accès</button>`}</div>`).join('');
+                <small class="hint" style="display:block">${esc(c.roleLibelle || 'Administrateur')}${c.deuxFacteurs ? ' · code à usage unique activé' : ''} · ${c.derniereConnexion ? 'dernière connexion ' + esc(frDate(c.derniereConnexion, true)) : 'jamais connecté'}</small></span>
+              <span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                <select class="select" data-role-compte="${c.id}" aria-label="Rôle de ${esc(c.identifiant)}" style="width:auto">${ROLE_OPTIONS(c.role)}</select>
+                ${c.deuxFacteurs && !c.moi ? `<button class="btn btn-ghost" type="button" data-code-compte="${c.id}" data-nom="${esc(c.identifiant)}">Retirer son code</button>` : ''}
+                ${c.moi || list.length < 2 ? '' : `<button class="btn btn-ghost danger" type="button" data-del-compte="${c.id}" data-nom="${esc(c.identifiant)}">Retirer l’accès</button>`}</span></div>`).join('');
         } catch (e) { $('#comptes').innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
       }
       $('#comptes').addEventListener('click', async (e) => {
+        const c = e.target.closest('[data-code-compte]');
+        if (c) {
+          const ok = await window.ASLF.dialog({ title: `Retirer le code à usage unique de « ${c.dataset.nom} » ?`, text: 'À utiliser si cette personne a perdu son téléphone : elle se connectera de nouveau avec son seul mot de passe, puis pourra réactiver le code.', ok: 'Oui, retirer le code' });
+          if (!ok) return;
+          try { await api('PUT', '/api/admin/comptes?id=' + encodeURIComponent(c.dataset.codeCompte), { retirerCode: true }); toast('Code retiré.'); loadComptes(); }
+          catch (ex) { toast(ex.message, 'error'); }
+          return;
+        }
         const b = e.target.closest('[data-del-compte]');
         if (!b) return;
         const ok = await window.ASLF.dialog({ title: `Retirer l’accès de « ${b.dataset.nom} » ?`, text: 'Cette personne ne pourra plus se connecter à l’espace de gestion.', ok: 'Oui, retirer', danger: true });
@@ -230,7 +255,6 @@
         catch (ex) { err(ex.message); }
         finally { setBusy(btn, false); }
       });
-      loadComptes();
 
       // Alertes, HelloAsso et bulletin
       const siteForm = $('#site-form');
@@ -247,7 +271,6 @@
         return api('PUT', '/api/admin/reglages', { alerteActive: f.alerteActive.checked, alerteEmail: f.alerteEmail.value.trim(),
           helloassoAdhesion: f.helloassoAdhesion.value.trim(), helloassoDon: f.helloassoDon.value.trim(), ...extra });
       }
-      api('GET', '/api/admin/reglages').then((r) => { showSettings(r); showAdh(r); }).catch((e) => toast(e.message, 'error'));
 
       // Adhésion en ligne : RIB de l'association, montant, numéros d'adhérent
       const adhForm = $('#adh-form');
@@ -353,17 +376,93 @@
         try { await api('DELETE', '/api/admin/securite?ip=' + encodeURIComponent(b.dataset.unban)); toast('Adresse débloquée.'); loadBans(); }
         catch (ex) { toast(ex.message, 'error'); }
       });
-      loadBans();
 
       $('#backup').addEventListener('click', () => {
         toast('La sauvegarde se prépare, le téléchargement va commencer…');
+      });
+
+
+      // Rôle du compte : chaque section n'est chargée que si le rôle y a accès (le serveur applique la même règle)
+      const ROLE_OPTIONS = (current) => [['administrateur', 'Administrateur'], ['tresorier', 'Trésorier'], ['redacteur', 'Rédacteur']]
+        .map(([v, l]) => `<option value="${v}"${v === current ? ' selected' : ''}>${l}</option>`).join('');
+      $('#comptes').addEventListener('change', async (e) => {
+        const s = e.target.closest('[data-role-compte]');
+        if (!s) return;
+        try { await api('PUT', '/api/admin/comptes?id=' + encodeURIComponent(s.dataset.roleCompte), { role: s.value }); toast('Rôle modifié.'); }
+        catch (ex) { toast(ex.message, 'error'); }
+        loadComptes();
+      });
+
+      // Code à usage unique du compte connecté
+      async function showTfa(active) {
+        const box = $('#tfa');
+        if (active) {
+          box.innerHTML = `<p><strong>Activé sur votre compte.</strong> Le code de l’application vous est demandé à chaque connexion.</p>
+            <form id="tfa-off" novalidate style="max-width:460px">
+              <label class="field"><span>Votre mot de passe actuel (pour désactiver)</span><input class="input" type="password" name="current" autocomplete="current-password" required></label>
+              <button class="btn btn-ghost danger" type="submit">Désactiver le code à usage unique</button>
+            </form>`;
+          $('#tfa-off').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try { await api('POST', '/api/admin/2fa/desactiver', { current: e.target.elements.current.value }); toast('Code à usage unique désactivé.'); showTfa(false); }
+            catch (ex) { toast(ex.message, 'error'); }
+          });
+          return;
+        }
+        box.innerHTML = `<button class="btn btn-primary" type="button" id="tfa-start">Activer le code à usage unique</button>`;
+        $('#tfa-start').addEventListener('click', async () => {
+          let k;
+          try { k = await api('POST', '/api/admin/2fa/preparer'); } catch (ex) { return toast(ex.message, 'error'); }
+          box.innerHTML = `<ol style="line-height:1.7;padding-left:20px;max-width:640px">
+              <li>Installez sur votre téléphone une application d’authentification (Google Authenticator, Microsoft Authenticator ou Aegis, gratuites).</li>
+              <li>Dans l’application, ajoutez un compte avec « Saisir une clé de configuration » et tapez cette clé :<br>
+                <code style="display:inline-block;margin:6px 0;padding:6px 10px;font-size:17px;letter-spacing:1px;background:var(--surface);border:1px solid var(--rule);border-radius:6px">${esc(k.cle)}</code><br>
+                <small class="hint">Sur le téléphone lui-même, vous pouvez aussi <a href="${esc(k.lien)}">ouvrir directement l’application</a>.</small></li>
+              <li>Tapez le code à 6 chiffres que l’application affiche pour « ASLF » :</li>
+            </ol>
+            <form id="tfa-on" novalidate style="max-width:460px">
+              <label class="field"><span>Code affiché par l’application</span><input class="input" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
+              <button class="btn btn-primary" type="submit">Confirmer et activer</button>
+            </form>`;
+          $('#tfa-on').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+              const r = await api('POST', '/api/admin/2fa/activer', { code: e.target.elements.code.value });
+              box.innerHTML = `<div class="notice notice-warn"><svg class="i" aria-hidden="true"><use href="icons.svg?v=1#info"></use></svg>
+                  <div><strong>Code à usage unique activé.</strong> Notez ou imprimez maintenant ces 10 codes de secours et gardez-les en lieu sûr : chacun permet une connexion si vous perdez votre téléphone. Ils ne seront plus jamais affichés.</div></div>
+                <p style="font:600 17px/2 ui-monospace,monospace;columns:2;max-width:360px;margin:14px 0">${r.codesSecours.map(esc).join('<br>')}</p>
+                <button class="btn btn-secondary" type="button" onclick="window.print()">Imprimer les codes</button>
+                <button class="btn btn-primary" type="button" id="tfa-done">J’ai noté mes codes</button>`;
+              $('#tfa-done').addEventListener('click', () => showTfa(true));
+            } catch (ex) { toast(ex.message, 'error'); }
+          });
+        });
+      }
+
+      // Journal des actions (administrateurs)
+      async function loadJournal() {
+        try {
+          const list = await api('GET', '/api/admin/journal');
+          $('#journal').innerHTML = list.length ? `<table class="table" style="font-size:14px"><thead><tr><th>Date</th><th>Compte</th><th>Action</th><th>Objet</th></tr></thead><tbody>
+            ${list.map((j) => `<tr><td>${esc(frDate(j.date, true))}</td><td>${esc(j.compte)}</td><td>${esc(j.action)}</td><td class="muted" style="overflow-wrap:anywhere">${esc(j.objet)}</td></tr>`).join('')}
+            </tbody></table>` : '<p class="hint">Aucune action enregistrée pour l’instant.</p>';
+        } catch (e) { $('#journal').innerHTML = `<p class="hint">${esc(e.message)}</p>`; }
+      }
+
+      session().then((s) => {
+        if (!s || !s.connected) return;
+        showTfa(!!s.deuxFacteurs);
+        if (s.role === 'administrateur') { loadComptes(); loadBans(); loadJournal(); }
+        if (s.role === 'administrateur' || s.role === 'tresorier') {
+          api('GET', '/api/admin/reglages').then((r) => { if (s.role === 'administrateur') showSettings(r); showAdh(r); }).catch((e) => toast(e.message, 'error'));
+        }
       });
 
       (async () => {
         try {
           const s = await api('GET', '/api/admin/etat');
           $('#current-login').textContent = s.identifiant || 'admin';
-          $('#last-backup').textContent = s.derniereSauvegarde
+          if ($('#last-backup')) $('#last-backup').textContent = s.derniereSauvegarde
             ? `Dernière sauvegarde automatique : ${frDate(s.derniereSauvegarde)}.`
             : 'Aucune sauvegarde automatique pour l’instant.';
           const st = s.stockage;

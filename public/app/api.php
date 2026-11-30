@@ -80,6 +80,8 @@ function site_status(): array
     return [
         'version' => ASLF_VERSION,
         'identifiant' => current_admin()['login'] ?? '',
+        'role' => role_of(current_admin()),
+        'deuxFacteurs' => !empty(current_admin()['totp_secret']),
         'articles' => [
             'enLigne' => count(array_filter($list, static fn ($a) => $a['isPublic'] && !$a['deletedAt'])),
             'brouillons' => count(array_filter($list, static fn ($a) => !$a['isPublic'] && !$a['deletedAt'])),
@@ -165,7 +167,10 @@ function handle_api(): never
     }
 
     // ── Session ──
-    if ($p === '/api/session' && $m === 'GET') send_json(200, ['connected' => session_key() !== null]);
+    if ($p === '/api/session' && $m === 'GET') {
+        $who = current_admin();
+        send_json(200, $who ? ['connected' => true, 'identifiant' => $who['login'], 'role' => role_of($who), 'roleLibelle' => ROLES[role_of($who)], 'deuxFacteurs' => !empty($who['totp_secret']), 'inactivite' => INACTIVITE_MINUTES] : ['connected' => false]);
+    }
 
     if ($p === '/api/login' && $m === 'POST') {
         check_same_origin();
@@ -178,13 +183,27 @@ function handle_api(): never
             usleep(random_int(400000, 700000));
             throw http_error(401, 'Identifiant ou mot de passe incorrect. Vérifiez les majuscules et réessayez.');
         }
+        // Code à usage unique : demandé après le mot de passe si le compte l'a activé
+        $kind = null;
+        if (!empty($admin['totp_secret'])) {
+            $code = trim((string) ($body['code'] ?? ''));
+            if ($code === '') send_json(200, ['ok' => false, 'code' => true]);
+            $kind = second_factor_ok($admin, $code);
+            if ($kind === null) {
+                record_login_failure();
+                usleep(random_int(400000, 700000));
+                throw http_error(401, 'Code incorrect. Tapez le code à 6 chiffres affiché à cet instant dans l’application, ou un de vos codes de secours.');
+            }
+        }
         throttle_clear('login');
         set_session_cookie(create_session((int) $admin['id']));
+        journal_add($admin, $kind === 'secours' ? 'Connexion avec un code de secours' : ($kind ? 'Connexion avec le code à usage unique' : 'Connexion'));
         send_json(200, ['ok' => true]);
     }
 
     if ($p === '/api/logout' && $m === 'POST') {
         check_same_origin();
+        if (current_admin()) journal_add(current_admin(), 'Déconnexion');
         destroy_session(session_key());
         set_session_cookie(null);
         send_json(200, ['ok' => true]);
@@ -195,6 +214,20 @@ function handle_api(): never
     $session = require_admin();
     if ($m !== 'GET' && $m !== 'HEAD') check_same_origin();
     $ap = substr($p, strlen('/api/admin'));
+    // Rôles : chaque compte n'ouvre que sa partie de l'espace de gestion
+    $who = current_admin();
+    $role = role_of($who);
+    if (!role_allows($role, $ap)) throw http_error(403, 'Votre compte (' . ROLES[$role] . ') n’a pas accès à cette partie de l’espace de gestion.');
+    // Journal des actions : chaque modification réussie est notée (compte, date, action, objet)
+    if ($m !== 'GET' && $m !== 'HEAD') {
+        register_shutdown_function(static function () use ($who, $m, $ap): void {
+            if (http_response_code() >= 400) return;
+            [$label, $objet] = action_label($m, $ap);
+            if ($label !== '') journal_add($who, $label, $objet);
+        });
+    } elseif ($ap === '/sauvegarde') {
+        journal_add($who, 'Sauvegarde complète téléchargée');
+    }
 
     if ($ap === '/articles' && $m === 'GET') send_json(200, admin_articles());
     if ($ap === '/articles' && $m === 'POST') send_json(201, save_article(read_json()));
@@ -284,7 +317,26 @@ function handle_api(): never
     if ($ap === '/comptes' && $m === 'POST') {
         $body = read_json(4096);
         if (!password_verify((string) ($body['current'] ?? ''), $me['hash'])) throw http_error(400, 'Votre mot de passe actuel est incorrect.');
-        send_json(201, create_admin((string) ($body['identifiant'] ?? ''), (string) ($body['password'] ?? '')));
+        send_json(201, create_admin((string) ($body['identifiant'] ?? ''), (string) ($body['password'] ?? ''), (string) ($body['role'] ?? 'redacteur')));
+    }
+    // Changer le rôle d'un compte, ou retirer son code à usage unique (téléphone perdu)
+    if ($ap === '/comptes' && $m === 'PUT') {
+        $id = (int) ($_GET['id'] ?? 0);
+        $body = read_json(1024);
+        if (!admin_by_id($id)) throw http_error(404, 'Compte introuvable.');
+        if (array_key_exists('role', $body)) set_admin_role($id, (string) $body['role']);
+        if (!empty($body['retirerCode'])) totp_disable($id);
+        send_json(200, public_admin(admin_by_id($id)));
+    }
+    if ($ap === '/journal' && $m === 'GET') send_json(200, list_journal());
+
+    // Code à usage unique du compte connecté
+    if ($ap === '/2fa/preparer' && $m === 'POST') send_json(200, totp_prepare((int) $me['id']));
+    if ($ap === '/2fa/activer' && $m === 'POST') send_json(200, totp_enable((int) $me['id'], (string) (read_json(1024)['code'] ?? '')));
+    if ($ap === '/2fa/desactiver' && $m === 'POST') {
+        if (!password_verify((string) (read_json(1024)['current'] ?? ''), $me['hash'])) throw http_error(400, 'Votre mot de passe actuel est incorrect.');
+        totp_disable((int) $me['id']);
+        send_json(200, ['ok' => true]);
     }
     if ($ap === '/comptes' && $m === 'DELETE') {
         delete_admin((int) ($_GET['id'] ?? 0), (int) $me['id']);
@@ -293,7 +345,12 @@ function handle_api(): never
 
     // Réglages du site : alerte e-mail, adhésion en ligne, bulletin
     if ($ap === '/reglages' && $m === 'GET') send_json(200, site_settings());
-    if ($ap === '/reglages' && $m === 'PUT') send_json(200, save_site_settings(read_json(8192)));
+    if ($ap === '/reglages' && $m === 'PUT') {
+        $in = read_json(8192);
+        // Le trésorier ne modifie que l'adhésion en ligne (RIB, cotisation, rappels)
+        if ($role === 'tresorier') $in = array_intersect_key($in, array_flip(REGLAGES_TRESORIER));
+        send_json(200, save_site_settings($in));
+    }
     if ($ap === '/alerte-test' && $m === 'POST') send_json(200, ['ok' => send_alert_test()]);
 
     if ($ap === '/securite' && $m === 'GET') send_json(200, list_bans());

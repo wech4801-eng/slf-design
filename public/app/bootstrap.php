@@ -370,6 +370,7 @@ require __DIR__ . '/sections.php';
 require __DIR__ . '/sanitize.php';
 require __DIR__ . '/store.php';
 require __DIR__ . '/auth.php';
+require __DIR__ . '/acces.php';
 require __DIR__ . '/securite.php';
 require __DIR__ . '/reglages.php';
 require __DIR__ . '/adhesion.php';

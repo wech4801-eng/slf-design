@@ -453,6 +453,8 @@ function handle_page(): never
             if ($admin) redirect('/admin/');
         } elseif (!$admin) {
             redirect('/admin/connexion.html?suite=' . rawurlencode(basename($rel) . $qs));
+        } elseif (!admin_page_allowed(role_of(current_admin()), basename($rel))) {
+            redirect(role_home(role_of(current_admin())));
         }
         send_html(200, version_assets($src, $rel), 'no-store');
     }

@@ -4,7 +4,7 @@
  *
  * - Mot de passe stocké uniquement sous forme d'empreinte (password_hash, bcrypt/argon2).
  * - Session = jeton aléatoire dans un cookie HttpOnly ; le serveur ne garde que
- *   son empreinte SHA-256, valable 30 jours, prolongée à l'usage.
+ *   son empreinte SHA-256, valable 30 jours, prolongée à l'usage, et fermée après 30 minutes sans activité.
  * - Anti-force brute : 10 essais par quart d'heure et par adresse IP.
  * - Premier démarrage : le mot de passe initial est vérifié d'après une empreinte
  *   livrée avec le site (app/mot-de-passe-initial.php, inaccessible depuis le web),
@@ -13,6 +13,7 @@
 declare(strict_types=1);
 
 const SESSION_DAYS = 30;
+const INACTIVITE_MINUTES = 30; // déconnexion automatique après 30 minutes sans activité (chantier 5)
 const SESSION_COOKIE = 'aslf_session';
 const LOGIN_WINDOW = 15 * 60;
 const LOGIN_MAX = 10;
@@ -38,6 +39,11 @@ function admins_table(): void
     $pdo->exec('CREATE TABLE IF NOT EXISTS admins (id INTEGER PRIMARY KEY AUTOINCREMENT, login TEXT NOT NULL UNIQUE, hash TEXT NOT NULL, created_at TEXT NOT NULL, last_login TEXT)');
     $cols = array_column($pdo->query('PRAGMA table_info(sessions)')->fetchAll(), 'name');
     if (!in_array('admin_id', $cols, true)) $pdo->exec('ALTER TABLE sessions ADD COLUMN admin_id INTEGER');
+    // Rôle, code à usage unique et codes de secours de chaque compte (chantier 5)
+    $acols = array_column($pdo->query('PRAGMA table_info(admins)')->fetchAll(), 'name');
+    foreach (['role' => "TEXT NOT NULL DEFAULT 'administrateur'", 'totp_secret' => 'TEXT', 'totp_pending' => 'TEXT', 'totp_last' => 'INTEGER NOT NULL DEFAULT 0', 'recovery' => 'TEXT'] as $col => $def) {
+        if (!in_array($col, $acols, true)) $pdo->exec("ALTER TABLE admins ADD COLUMN $col $def");
+    }
     // Reprise de l'ancien compte unique (identifiant + empreinte rangés dans les réglages)
     $oldHash = setting_get('password_hash');
     if ($oldHash) {
@@ -68,7 +74,7 @@ function count_admins(): int
 function find_admin(string $login): ?array
 {
     admins_table();
-    $st = db()->prepare('SELECT id, login, hash, created_at, last_login FROM admins WHERE login = ?');
+    $st = db()->prepare('SELECT * FROM admins WHERE login = ?');
     $st->execute([mb_strtolower(trim($login))]);
     return $st->fetch() ?: null;
 }
@@ -76,7 +82,7 @@ function find_admin(string $login): ?array
 function admin_by_id(int $id): ?array
 {
     admins_table();
-    $st = db()->prepare('SELECT id, login, hash, created_at, last_login FROM admins WHERE id = ?');
+    $st = db()->prepare('SELECT * FROM admins WHERE id = ?');
     $st->execute([$id]);
     return $st->fetch() ?: null;
 }
@@ -130,34 +136,38 @@ function set_admin_password(int $id, string $pw): void
     db()->prepare('UPDATE admins SET hash = ? WHERE id = ?')->execute([password_hash($pw, PASSWORD_DEFAULT), $id]);
 }
 
-function create_admin(string $login, string $pw): array
+function create_admin(string $login, string $pw, string $role = 'redacteur'): array
 {
     $login = clean_login($login);
+    $role = clean_role($role);
     if (find_admin($login)) throw http_error(409, 'Cet identifiant est déjà utilisé par un autre compte.');
     $problem = password_problem($pw);
     if ($problem) throw http_error(400, $problem);
-    db()->prepare('INSERT INTO admins (login, hash, created_at) VALUES (?, ?, ?)')->execute([$login, password_hash($pw, PASSWORD_DEFAULT), now_iso()]);
+    db()->prepare('INSERT INTO admins (login, hash, created_at, role) VALUES (?, ?, ?, ?)')->execute([$login, password_hash($pw, PASSWORD_DEFAULT), now_iso(), $role]);
     return public_admin(find_admin($login));
 }
 
 function delete_admin(int $id, int $currentId): void
 {
     if ($id === $currentId) throw http_error(400, 'Vous ne pouvez pas supprimer votre propre compte.');
-    if (!admin_by_id($id)) throw http_error(404, 'Compte introuvable.');
+    $target = admin_by_id($id);
+    if (!$target) throw http_error(404, 'Compte introuvable.');
     if (count_admins() <= 1) throw http_error(400, 'Il doit rester au moins un compte.');
+    if (role_of($target) === 'administrateur' && count_role('administrateur') <= 1) throw http_error(400, 'Il doit toujours rester au moins un administrateur.');
     db()->prepare('DELETE FROM sessions WHERE admin_id = ?')->execute([$id]);
     db()->prepare('DELETE FROM admins WHERE id = ?')->execute([$id]);
 }
 
 function public_admin(array $a): array
 {
-    return ['id' => (int) $a['id'], 'identifiant' => $a['login'], 'cree' => $a['created_at'], 'derniereConnexion' => $a['last_login']];
+    return ['id' => (int) $a['id'], 'identifiant' => $a['login'], 'cree' => $a['created_at'], 'derniereConnexion' => $a['last_login'],
+        'role' => role_of($a), 'roleLibelle' => ROLES[role_of($a)], 'deuxFacteurs' => !empty($a['totp_secret'])];
 }
 
 function list_admins(): array
 {
     admins_table();
-    return array_map('public_admin', db()->query('SELECT id, login, created_at, last_login FROM admins ORDER BY id')->fetchAll());
+    return array_map('public_admin', db()->query('SELECT * FROM admins ORDER BY id')->fetchAll());
 }
 
 // ── Sessions ─────────────────────────────────────────────────────────────────
@@ -193,7 +203,8 @@ function session_info(): ?array
     $s = $st->fetch();
     if (!$s) return null;
     $now = time();
-    if ($now > (int) $s['exp']) {
+    // Expirée, ou plus de 30 minutes sans activité : la session est fermée
+    if ($now > (int) $s['exp'] || $now - (int) $s['seen'] > INACTIVITE_MINUTES * 60) {
         db()->prepare('DELETE FROM sessions WHERE hash = ?')->execute([$hash]);
         return null;
     }
@@ -205,8 +216,8 @@ function session_info(): ?array
         $admin = admin_by_id((int) $first);
         db()->prepare('UPDATE sessions SET admin_id = ? WHERE hash = ?')->execute([(int) $first, $hash]);
     }
-    // Prolongation glissante, écrite au plus une fois par heure
-    if ($now - (int) $s['seen'] > 3600) {
+    // Activité : notée au plus une fois par minute (prolonge aussi la durée de 30 jours)
+    if ($now - (int) $s['seen'] > 60) {
         db()->prepare('UPDATE sessions SET seen = ?, exp = ? WHERE hash = ?')->execute([$now, $now + SESSION_DAYS * 86400, $hash]);
     }
     $info = ['hash' => $hash, 'admin' => $admin];

@@ -8,6 +8,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 
 const BASE = (process.env.ASLF_URL || '').replace(/\/+$/, '');
 const PASSWORD = process.env.ASLF_MOT_DE_PASSE || '';
@@ -665,4 +666,89 @@ test('agenda : rendez-vous sur l’accueil, masqué une fois passé, décrit pou
     cookie = '';
   }
   assert.ok(!(await req('GET', '/')).data.includes(titre), 'rendez-vous supprimé');
+});
+
+// Code à 6 chiffres (TOTP, RFC 6238) calculé comme le ferait l'application du téléphone
+function totpCode(cle, decalage = 0) {
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const ch of cle.toUpperCase()) { const v = A.indexOf(ch); if (v >= 0) bits += v.toString(2).padStart(5, '0'); }
+  const bytes = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 1000 / 30) + decalage));
+  const h = createHmac('sha1', Buffer.from(bytes)).update(counter).digest();
+  const o = h[19] & 15;
+  return String((((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1000000).padStart(6, '0');
+}
+
+test('espace de gestion protégé : rôles, journal, code à usage unique, inactivité (chantier 5)', { skip: skip || (!PASSWORD && 'ASLF_MOT_DE_PASSE non défini') }, async () => {
+  const login = async (identifiant, password, code) => { cookie = ''; return req('POST', '/api/login', { body: { identifiant, password, code } }); };
+  assert.equal((await login(LOGIN, PASSWORD)).status, 200);
+  const admin = cookie;
+  const s0 = (await req('GET', '/api/session')).data;
+  assert.equal(s0.role, 'administrateur');
+  assert.equal(s0.inactivite, 30, 'déconnexion après 30 minutes sans activité');
+  const suffixe = Date.now().toString(36);
+  const red = { identifiant: 'test-redacteur-' + suffixe, password: 'Redacteur-essai-' + suffixe };
+  const tres = { identifiant: 'test-tresorier-' + suffixe, password: 'Tresorier-essai-' + suffixe };
+  const a = await req('POST', '/api/admin/comptes', { body: { ...red, role: 'redacteur', current: PASSWORD } });
+  const b = await req('POST', '/api/admin/comptes', { body: { ...tres, role: 'tresorier', current: PASSWORD } });
+  try {
+    assert.equal(a.status, 201, JSON.stringify(a.data));
+    assert.equal(a.data.role, 'redacteur');
+    assert.equal(b.data.role, 'tresorier');
+    const moi = (await req('GET', '/api/admin/comptes')).data.find((c) => c.moi);
+    if ((await req('GET', '/api/admin/comptes')).data.filter((c) => c.role === 'administrateur').length === 1) {
+      assert.equal((await req('PUT', '/api/admin/comptes?id=' + moi.id, { body: { role: 'redacteur' } })).status, 400, 'le dernier administrateur reste administrateur');
+    }
+
+    // Rédacteur : articles, pas les membres ni les réglages
+    assert.equal((await login(red.identifiant, red.password)).status, 200);
+    assert.equal((await req('GET', '/api/admin/articles')).status, 200);
+    assert.equal((await req('GET', '/api/admin/agenda')).status, 200);
+    for (const p of ['/api/admin/membres', '/api/admin/reglages', '/api/admin/comptes', '/api/admin/journal', '/api/admin/sauvegarde']) {
+      assert.equal((await req('GET', p)).status, 403, 'rédacteur : ' + p);
+    }
+    assert.match((await req('GET', '/admin/membres.html')).headers.get('location') || '', /\/admin\/$/, 'page Membres fermée au rédacteur');
+
+    // Code à usage unique : activation, connexion en deux étapes, code de secours, désactivation
+    const k = (await req('POST', '/api/admin/2fa/preparer')).data;
+    const cle = k.cle.replace(/ /g, '');
+    assert.match(k.lien, /^otpauth:\/\/totp\//);
+    const on = await req('POST', '/api/admin/2fa/activer', { body: { code: totpCode(cle) } });
+    assert.equal(on.status, 200, JSON.stringify(on.data));
+    assert.equal(on.data.codesSecours.length, 10);
+    await req('POST', '/api/logout');
+    const etape1 = await login(red.identifiant, red.password);
+    assert.equal(etape1.data.code, true, 'le code est demandé après le mot de passe');
+    assert.equal((await req('GET', '/api/session')).data.connected, false, 'pas de session sans le code');
+    assert.equal((await login(red.identifiant, red.password, on.data.codesSecours[0])).status, 200, 'code de secours accepté');
+    assert.equal((await login(red.identifiant, red.password, on.data.codesSecours[0])).status, 401, 'un code de secours ne sert qu’une fois');
+    assert.equal((await login(red.identifiant, red.password, on.data.codesSecours[1])).status, 200);
+    assert.equal((await req('POST', '/api/admin/2fa/desactiver', { body: { current: red.password } })).status, 200);
+    await req('POST', '/api/logout');
+
+    // Trésorier : membres et adhésion ; les autres réglages ne bougent pas
+    assert.equal((await login(tres.identifiant, tres.password)).status, 200);
+    assert.equal((await req('GET', '/api/admin/membres')).status, 200);
+    assert.equal((await req('GET', '/api/admin/articles')).status, 403);
+    const avant = (await req('GET', '/api/admin/reglages')).data;
+    await req('PUT', '/api/admin/reglages', { body: { alerteEmail: 'pirate@example.org' } });
+    assert.equal((await req('GET', '/api/admin/reglages')).data.alerteEmail, avant.alerteEmail, 'le trésorier ne change pas l’adresse des alertes');
+    assert.match((await req('GET', '/admin/')).headers.get('location') || '', /membres\.html$/, 'le trésorier arrive sur Membres');
+    await req('POST', '/api/logout');
+
+    // Journal des actions
+    cookie = admin;
+    const journal = (await req('GET', '/api/admin/journal')).data;
+    assert.ok(journal.some((j) => j.compte === red.identifiant && j.action === 'Connexion avec un code de secours'), 'connexion notée');
+    assert.ok(journal.some((j) => j.compte === LOGIN && j.action === 'Compte d’accès créé'), 'création de compte notée');
+    assert.ok(journal.some((j) => j.compte === red.identifiant && j.action === 'Code à usage unique activé'));
+  } finally {
+    cookie = admin;
+    for (const r of [a, b]) if (r.data && r.data.id) await req('DELETE', '/api/admin/comptes?id=' + r.data.id);
+    await req('POST', '/api/logout');
+    cookie = '';
+  }
 });

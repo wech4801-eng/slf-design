@@ -20,6 +20,10 @@
       <h1>Bonjour&nbsp;!</h1>
       <p>Entrez l’identifiant et le mot de passe de l’association pour gérer le site&nbsp;: écrire des articles, ajouter des photos, tenir la liste des membres.</p>
 
+      <div class="notice notice-warn" id="inactif" role="status" hidden>
+        <svg class="i" aria-hidden="true"><use href="icons.svg?v=1#info"></use></svg>
+        <div>Par sécurité, vous avez été déconnecté après 30 minutes sans activité. Reconnectez-vous pour continuer.</div>
+      </div>
       <form id="form" novalidate>
         <div class="notice notice-error" id="error" role="alert" hidden>
           <svg class="i" aria-hidden="true"><use href="icons.svg?v=1#triangle-alert"></use></svg>
@@ -37,7 +41,12 @@
               <svg class="i" aria-hidden="true"><use href="icons.svg?v=1#eye"></use></svg><span>Afficher</span>
             </button>
           </div>
-          <small class="hint" id="pw-hint">Attention aux majuscules. Vous resterez connecté sur cet appareil pendant 30 jours.</small>
+          <small class="hint" id="pw-hint">Attention aux majuscules. Par sécurité, vous serez déconnecté après 30 minutes sans activité.</small>
+        </div>
+        <div class="field" id="code-field" hidden>
+          <label class="label" for="code">Code à usage unique</label>
+          <input class="input" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" spellcheck="false" aria-describedby="code-hint">
+          <small class="hint" id="code-hint">Ouvrez l’application d’authentification de votre téléphone et tapez le code à 6 chiffres affiché pour « ASLF ». Téléphone perdu ? Tapez un de vos codes de secours.</small>
         </div>
         <button class="btn btn-primary btn-big btn-block" type="submit" id="submit">Se connecter</button>
       </form>
@@ -55,6 +64,9 @@
       const login = document.getElementById('login');
       const err = document.getElementById('error');
       const toggle = document.getElementById('toggle');
+      const codeField = document.getElementById('code-field');
+      const code = document.getElementById('code');
+      if (new URLSearchParams(location.search).get('inactif')) document.getElementById('inactif').hidden = false;
 
       toggle.addEventListener('click', () => {
         const show = pw.type === 'password';
@@ -79,13 +91,15 @@
         const btn = document.getElementById('submit');
         setBusy(btn, true, 'Connexion…');
         try {
-          await api('POST', '/api/login', { identifiant: login.value.trim(), password: pw.value });
+          const r = await api('POST', '/api/login', { identifiant: login.value.trim(), password: pw.value, code: code.value.trim() });
+          // Compte protégé par un code à usage unique : on le demande, puis on renvoie le tout
+          if (r && r.code) { setBusy(btn, false); err.hidden = true; codeField.hidden = false; code.focus(); return; }
           const next = new URLSearchParams(location.search).get('suite') || '';
           // Retour uniquement vers une page de l'administration (nom de page simple, sans chemin)
           location.href = /^[\w-]+\.html(\?[\w\-=&%.]*)?$/.test(next) && !next.startsWith('connexion') ? next : './';
         } catch (ex) {
           setBusy(btn, false);
-          showError(ex.message);
+          showError(ex.message, codeField.hidden ? pw : code);
         }
       });
     })();

@@ -52,6 +52,48 @@
     document.body.append(tabbar);
     header.querySelector('[data-logout]').addEventListener('click', logout);
     refreshUnread();
+    session().then((s) => { applyRole(s); if (s && s.connected) watchInactivity(s.inactivite || 30); });
+  }
+
+  // ── Rôle du compte et déconnexion après inactivité (chantier 5) ───────────
+  // Pages de l'espace de gestion ouvertes à chaque rôle (le serveur applique la même règle)
+  const PAGES_ROLE = { tresorier: ['membres', 'messages', 'reglages'], redacteur: ['articles', 'messages', 'agenda', 'photos', 'reglages'] };
+  let sessionPromise = null;
+  function session() {
+    if (!sessionPromise) {
+      sessionPromise = fetch('/api/session', { credentials: 'same-origin', headers: { 'X-Requested-With': 'ASLF' } })
+        .then((r) => r.json()).catch(() => ({ connected: false }));
+    }
+    return sessionPromise;
+  }
+
+  /** Retire du menu et de la page ce que le rôle du compte n'ouvre pas (éléments marqués data-roles). */
+  function applyRole(s) {
+    if (!s || !s.connected) return;
+    const allowed = PAGES_ROLE[s.role];
+    if (allowed) {
+      $$('.nav a, .tabbar a').forEach((a) => {
+        const n = NAV.find((x) => x.href === a.getAttribute('href'));
+        if (n && !allowed.includes(n.key)) a.remove();
+      });
+    }
+    $$('[data-roles]').forEach((el) => { if (!el.dataset.roles.split(' ').includes(s.role)) el.remove(); });
+    document.body.dataset.role = s.role;
+  }
+
+  /** Le serveur ferme la session après 30 minutes sans activité : chaque action le prévient (au plus toutes les 4 minutes),
+   *  et la page revient d'elle-même à la connexion à l'échéance. */
+  function watchInactivity(minutes) {
+    let last = Date.now();
+    let ping = Date.now();
+    const onActivity = () => {
+      last = Date.now();
+      if (last - ping > 4 * 60000) { ping = last; fetch('/api/session', { credentials: 'same-origin', headers: { 'X-Requested-With': 'ASLF' } }).catch(() => {}); }
+    };
+    ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach((ev) => document.addEventListener(ev, onActivity, { passive: true, capture: true }));
+    setInterval(() => {
+      if (Date.now() - last > minutes * 60000) location.href = 'connexion.html?inactif=1&suite=' + encodeURIComponent(herePage());
+    }, 30000);
   }
 
   // Pastille du nombre de messages non lus dans le menu
@@ -308,7 +350,7 @@
     return `${(n / 1073741824).toFixed(1).replace('.', ',')} Go`;
   }
 
-  window.ASLF = { src, DB: null, refreshUnread, api, ApiError, toast, dialog, icon, esc, $, $$, frDate, uploadPhoto, pickFiles, checkImageFile, uploadDocument, pickDocuments, setBusy, formatBytes, logout };
+  window.ASLF = { src, DB: null, refreshUnread, api, ApiError, toast, dialog, icon, esc, $, $$, frDate, uploadPhoto, pickFiles, checkImageFile, uploadDocument, pickDocuments, setBusy, formatBytes, logout, session };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderChrome);
   else renderChrome();
