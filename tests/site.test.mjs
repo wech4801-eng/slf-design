@@ -493,7 +493,9 @@ test('adhésion en ligne : numéro automatique, RIB, paiement, relevé bancaire'
     assert.equal(ap.data.enregistres, 2);
     const monthPaid = (await req('GET', '/api/admin/membres')).data.find((m) => m.id === mm.id);
     assert.equal(monthPaid.cotisation, 'À jour', 'premier mois réglé');
-    assert.equal(monthPaid.cotisations[0].statut, 'en cours');
+    // Au mois, la cotisation de l'année va du mois d'inscription à décembre : un seul virement la solde en décembre
+    const c0 = monthPaid.cotisations[0];
+    assert.equal(c0.statut, c0.montant > s.cotisationMensuelle ? 'en cours' : 'reçue');
     const re = await req('POST', '/api/admin/rapprochement', { body: { csv } });
     assert.equal(re.data.lignes.find((l) => l.empreinte === line.empreinte).etat, 'deja', 'jamais enregistré deux fois');
     list = (await req('GET', '/api/admin/membres')).data;
