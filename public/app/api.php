@@ -246,6 +246,14 @@ function handle_api(): never
     if (preg_match('~^/membres/([\w-]{1,60})/fusionner$~', $ap, $mm) && $m === 'POST') send_json(200, merge_members($mm[1], (string) (read_json(1024)['avec'] ?? '')));
     if ($ap === '/rapprochement' && $m === 'POST') send_json(200, bank_reconcile(read_json(4 * 1024 * 1024)));
 
+    // Agenda : rendez-vous affichés sur l'accueil (fiche 16)
+    if ($ap === '/agenda' && $m === 'GET') send_json(200, list_agenda());
+    if ($ap === '/agenda' && $m === 'POST') send_json(201, save_agenda(read_json(8192)));
+    if (preg_match('~^/agenda/([\w-]{1,60})$~', $ap, $mm)) {
+        if ($m === 'PUT') send_json(200, save_agenda(read_json(8192), $mm[1]));
+        if ($m === 'DELETE') { delete_agenda($mm[1]); send_json(200, ['ok' => true]); }
+    }
+
     if ($ap === '/messages' && $m === 'GET') send_json(200, list_messages());
     if (preg_match('~^/messages/([\w-]{1,60})$~', $ap, $mm)) {
         if ($m === 'PUT') { set_message_read($mm[1], !empty(read_json(1024)['lu'])); send_json(200, ['ok' => true]); }

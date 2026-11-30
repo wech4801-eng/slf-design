@@ -642,3 +642,27 @@ test('contenus du 30/11 : nouvelles pages, menu, brèves, mentions, bulletin, mo
   const sitemap = (await req('GET', '/sitemap.xml')).data;
   assert.ok(sitemap.includes('/memoire.html') && sitemap.includes('/revue-de-presse.html'), 'plan du site');
 });
+
+test('agenda : rendez-vous sur l’accueil, masqué une fois passé, décrit pour Google (fiche 16)', { skip: skip || (!PASSWORD && 'ASLF_MOT_DE_PASSE non défini') }, async () => {
+  cookie = '';
+  assert.equal((await req('POST', '/api/login', { body: { identifiant: LOGIN, password: PASSWORD } })).status, 200);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const futur = new Date(Date.now() + 40 * 86400000), passe = new Date(Date.now() - 3 * 86400000);
+  const titre = 'Essai automatique agenda ' + Date.now().toString(36);
+  assert.equal((await req('POST', '/api/admin/agenda', { body: { titre, date: iso(futur), lieu: '' } })).status, 400, 'lieu obligatoire');
+  assert.equal((await req('POST', '/api/admin/agenda', { body: { titre, date: iso(futur), lieu: 'Vaulx-en-Velin', lien: 'javascript:alert(1)' } })).status, 400, 'lien https seulement');
+  const a = await req('POST', '/api/admin/agenda', { body: { titre, date: iso(futur), heure: '14:30', lieu: 'Vaulx-en-Velin', lien: 'https://www.example.org/inscription' } });
+  const b = await req('POST', '/api/admin/agenda', { body: { titre: titre + ' passé', date: iso(passe), lieu: 'Lyon' } });
+  try {
+    assert.equal(a.status, 201, JSON.stringify(a.data));
+    const home = (await req('GET', '/')).data;
+    assert.ok(home.includes(titre) && home.includes('à 14 h 30 · Vaulx-en-Velin'), 'rendez-vous affiché');
+    assert.ok(!home.includes(titre + ' passé'), 'rendez-vous passé masqué');
+    assert.ok(home.includes('"@type":"Event"') && home.includes('"name":"' + titre + '"'), 'données Event pour Google');
+  } finally {
+    for (const r of [a, b]) if (r.data && r.data.id) await req('DELETE', '/api/admin/agenda/' + r.data.id);
+    await req('POST', '/api/logout');
+    cookie = '';
+  }
+  assert.ok(!(await req('GET', '/')).data.includes(titre), 'rendez-vous supprimé');
+});

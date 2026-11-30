@@ -373,3 +373,4 @@ require __DIR__ . '/auth.php';
 require __DIR__ . '/securite.php';
 require __DIR__ . '/reglages.php';
 require __DIR__ . '/adhesion.php';
+require __DIR__ . '/agenda.php';

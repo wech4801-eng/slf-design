@@ -20,6 +20,7 @@
     { key: 'articles', href: './', label: 'Articles', icon: 'file-text' },
     { key: 'messages', href: 'messages.html', label: 'Messages', icon: 'mail' },
     { key: 'membres', href: 'membres.html', label: 'Membres', icon: 'users' },
+    { key: 'agenda', href: 'agenda.html', label: 'Agenda', icon: 'calendar-clock' },
     { key: 'photos', href: 'photos.html', label: 'Photos', icon: 'image' },
     { key: 'reglages', href: 'reglages.html', label: 'Réglages', icon: 'settings' },
   ];

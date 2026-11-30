@@ -322,8 +322,20 @@ function rdv_block(): string
         $items[] = [mktime(0, 0, 0, $m, $d, $y), '<li class="rdv"><time datetime="' . sprintf('%04d-%02d-%02d', $y, $m, $d) . '"><span>' . $d . '</span>'
             . ($m === 5 ? 'mai' : 'juin') . ' ' . $y . '</time><div><strong>' . $title . '</strong><p>' . $n . '<sup>e</sup> ' . $what . '</p></div></li>'];
     }
+    // Rendez-vous saisis dans l'espace de gestion (Agenda), masqués une fois passés
+    static $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    $agenda = upcoming_agenda();
+    foreach ($agenda as $r) {
+        $t = strtotime($r['date']);
+        $details = [];
+        if ($r['heure'] !== '') $details[] = 'à ' . str_replace(':', ' h ', $r['heure']);
+        $details[] = esc_html($r['lieu']);
+        $link = $r['lien'] !== '' ? '<br><a href="' . esc_html($r['lien']) . '" target="_blank" rel="noopener noreferrer">S’inscrire →</a>' : '';
+        $items[] = [$t, '<li class="rdv"><time datetime="' . esc_html($r['date']) . '"><span>' . date('j', $t) . '</span>' . $mois[(int) date('n', $t) - 1] . ' ' . date('Y', $t)
+            . '</time><div><strong>' . esc_html($r['titre']) . '</strong><p>' . implode(' · ', $details) . $link . '</p></div></li>'];
+    }
     usort($items, static fn ($a, $b) => $a[0] <=> $b[0]);
-    return '<ul class="rdv-list" style="list-style:none;padding:0">' . implode('', array_column($items, 1)) . '</ul>';
+    return '<ul class="rdv-list" style="list-style:none;padding:0">' . implode('', array_column($items, 1)) . '</ul>' . agenda_jsonld($agenda);
 }
 
 /**
