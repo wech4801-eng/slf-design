@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>La presse francophone sur le Somaliland · ASLF · Association Somalilandaise de France</title>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/fonts.css?v=1" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--green:#00843D;--green-dark:#006830;--green-light:#e8f5ee;--red:#CE1126;--white:#FFF;--gray-50:#f8f9fa;--gray-100:#f1f3f5;--gray-200:#e9ecef;--gray-400:#adb5bd;--gray-600:#6c757d;--gray-800:#343a40;--gray-900:#212529;--font-body:'Inter',sans-serif;--font-display:'Playfair Display',serif;--radius:12px;--shadow-sm:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 16px rgba(0,0,0,.10)}
+    html{scroll-behavior:smooth}body{font-family:var(--font-body);color:var(--gray-900);background:var(--gray-50);line-height:1.6}img{max-width:100%;display:block}a{text-decoration:none;color:inherit}
+    .flag-stripe{display:flex;height:4px;width:100%}.flag-stripe span{flex:1}.flag-stripe .s-green{background:var(--green)}.flag-stripe .s-white{background:var(--white);border-top:1px solid var(--gray-200);border-bottom:1px solid var(--gray-200)}.flag-stripe .s-red{background:var(--red)}
+    .site-header{position:sticky;top:0;z-index:100;background:var(--white);box-shadow:var(--shadow-sm)}
+    .header-inner{max-width:1200px;margin:0 auto;padding:0 16px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .logo{display:flex;align-items:center;gap:10px;flex-shrink:0}.logo-flag{width:36px;height:24px;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-sm)}.logo-flag span{flex:1}.logo-flag .g{background:var(--green)}.logo-flag .w{background:var(--white);border-top:1px solid #eee;border-bottom:1px solid #eee}.logo-flag .r{background:var(--red)}.logo-img{width:50px;height:50px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))}
+    .logo-text{display:flex;flex-direction:column;line-height:1.1}.logo-name{font-weight:800;font-size:18px;color:var(--green-dark);letter-spacing:-.5px}.logo-sub{font-size:10px;color:var(--gray-600);text-transform:uppercase;letter-spacing:1px}
+    .nav-desktop{display:none;gap:2px;align-items:center}.nav-desktop a{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:500;color:var(--gray-800);transition:background .15s,color .15s;white-space:nowrap}.nav-desktop a:hover,.nav-desktop a.active{background:var(--green-light);color:var(--green-dark)}
+    .nav-item-drop{position:relative}.nav-item-drop>.nav-drop-trigger{display:flex;align-items:center;gap:3px;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:500;color:var(--gray-800);cursor:pointer;transition:background .15s,color .15s;white-space:nowrap;user-select:none}.nav-item-drop>.nav-drop-trigger:hover,.nav-item-drop>.nav-drop-trigger.active{background:var(--green-light);color:var(--green-dark)}.nav-item-drop>.nav-drop-trigger svg{width:12px;height:12px;transition:transform .2s}.nav-item-drop:hover>.nav-drop-trigger svg{transform:rotate(180deg)}
+    .nav-dropdown{visibility:hidden;opacity:0;pointer-events:none;transform:translateY(-4px);position:absolute;top:calc(100% + 6px);left:0;background:var(--white);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;min-width:200px;z-index:200;border:1px solid var(--gray-100);transition:visibility 0s linear 250ms,opacity .15s ease 100ms,transform .15s ease 100ms}.nav-dropdown::before{content:'';position:absolute;top:-10px;left:0;right:0;height:10px}.nav-item-drop:hover .nav-dropdown{visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0);transition:visibility 0s linear 0ms,opacity .15s ease 0ms,transform .15s ease 0ms}.nav-dropdown a{display:block;padding:8px 12px;border-radius:6px;font-size:13px;color:var(--gray-800);font-weight:500;transition:background .12s;white-space:nowrap}.nav-dropdown a:hover,.nav-dropdown a.active{background:var(--green-light);color:var(--green-dark)}.nav-dropdown .drop-sep{height:1px;background:var(--gray-100);margin:4px 0}
+    .header-actions{display:flex;align-items:center;gap:8px}.btn-admin{display:flex;align-items:center;gap:6px;padding:7px 14px;background:var(--green);color:var(--white);border-radius:8px;font-size:13px;font-weight:600;transition:background .15s,transform .1s;white-space:nowrap}.btn-admin:hover{background:var(--green-dark);transform:translateY(-1px)}.btn-admin svg{width:14px;height:14px}
+    .hamburger{display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:4px;border:none;background:none}.hamburger span{display:block;width:22px;height:2px;background:var(--gray-800);border-radius:2px}
+    .mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:99}.mobile-menu.open{display:block}.mobile-menu-inner{background:var(--white);padding:16px;display:flex;flex-direction:column;gap:4px}.mobile-menu-inner a{padding:12px 16px;border-radius:8px;font-weight:500;font-size:15px;color:var(--gray-800);border-bottom:1px solid var(--gray-100);transition:background .15s}.mobile-menu-inner a:hover{background:var(--green-light);color:var(--green-dark)}
+    .breadcrumb{max-width:1200px;margin:20px auto 0;padding:0 16px;font-size:13px;color:var(--gray-600);display:flex;align-items:center;gap:6px}.breadcrumb a{color:var(--green)}
+    .page-content{max-width:900px;margin:32px auto 0;padding:0 16px 48px}
+    .page-title{font-family:var(--font-display);font-size:clamp(28px,5vw,40px);color:var(--green-dark);margin-bottom:8px}
+    .page-divider{height:3px;width:60px;background:var(--green);border-radius:2px;margin-bottom:32px}
+    .content-card{background:var(--white);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow-sm);margin-bottom:24px}
+    .content-card p{font-size:15px;color:var(--gray-800);line-height:1.8;margin-bottom:16px}
+    .action-list{list-style:none;margin:16px 0;display:flex;flex-direction:column;gap:10px}
+    .action-item{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;background:var(--green-light);border-radius:8px;font-size:15px;color:var(--gray-800)}
+    .action-item::before{content:"✓";color:var(--green);font-weight:800;flex-shrink:0;margin-top:1px}
+    .project-box{background:linear-gradient(135deg,var(--green-dark),#004d2a);border-radius:var(--radius);padding:28px 32px;color:var(--white);margin-top:24px}
+    .project-box h3{font-family:var(--font-display);font-size:20px;margin-bottom:12px}
+    .project-box p{font-size:15px;opacity:.9;line-height:1.7}
+    footer{margin-top:48px;background:var(--gray-900);color:rgba(255,255,255,.75)}
+    .footer-top{max-width:1200px;margin:0 auto;padding:40px 16px 24px;display:grid;grid-template-columns:1fr;gap:32px}
+    .footer-brand .logo-name{color:var(--white)}.footer-brand p{font-size:13px;margin-top:12px;line-height:1.7}
+    .footer-col h4{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--white);margin-bottom:12px}
+    .footer-col ul{list-style:none;display:flex;flex-direction:column;gap:8px}.footer-col ul li a{font-size:13px;color:rgba(255,255,255,.65);transition:color .15s}.footer-col ul li a:hover{color:var(--white)}
+    .footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding:16px;text-align:center;font-size:12px;color:rgba(255,255,255,.4)}
+    @media(min-width:768px){.header-inner{height:68px}.nav-desktop{display:flex}.hamburger{display:none}.footer-top{grid-template-columns:2fr 1fr 1fr}}
+    @media(min-width:1024px){.flag-stripe{height:5px}}
+  </style>
+
+  <meta name="description" content="Un an de presse en français sur le Somaliland, de la reconnaissance par Israël (26 décembre 2025) à novembre 2026 : articles classés par mois, avec un lien vers chacun." />
+  <meta name="author" content="Association Somalilandaise de France" />
+  <link rel="canonical" href="https://www.asso-slf.org/revue-de-presse.html" />
+  <link rel="icon" type="image/png" sizes="192x192" href="images/drapeau-somaliland-192.png?v=1" />
+  <link rel="apple-touch-icon" href="images/drapeau-somaliland-180.png?v=1" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.asso-slf.org/revue-de-presse.html" />
+  <meta property="og:title" content="La presse francophone · ASLF" />
+  <meta property="og:description" content="Un an de presse en français sur le Somaliland, de la reconnaissance par Israël (26 décembre 2025) à novembre 2026 : articles classés par mois, avec un lien vers chacun." />
+  <meta property="og:image" content="https://www.asso-slf.org/images/partage-aslf.jpg" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="ASLF · Association Somalilandaise de France" />
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="La presse francophone · ASLF" />
+  <meta name="twitter:description" content="Un an de presse en français sur le Somaliland, de la reconnaissance par Israël (26 décembre 2025) à novembre 2026 : articles classés par mois, avec un lien vers chacun." />
+  <meta name="twitter:image" content="https://www.asso-slf.org/images/partage-aslf.jpg" />
+  <meta name="theme-color" content="#00843D" />
+<style>/* aslf-mobile-fix v1 */
+@media (max-width: 639px){
+  .header-inner{padding:0 12px !important;gap:8px !important;height:56px !important}
+  .logo{min-width:0;flex-shrink:1 !important}
+  .logo-img{width:38px !important;height:38px !important}
+  .logo-sub{display:none !important}
+  .logo-name{font-size:17px !important}
+  .header-actions{flex-shrink:0;gap:6px !important}
+  .btn-admin{padding:6px 10px !important}
+  .hamburger{padding:6px !important}
+  .mobile-menu{top:56px !important}
+  .mobile-menu-inner{max-height:calc(100vh - 56px);overflow-y:auto}
+  .breadcrumb{margin-top:14px !important}
+  .page-content{margin-top:18px !important;padding:0 12px 32px !important}
+  /* Sidebars admin : empêcher overflow horizontal */
+  .sidebar,.admin-sidebar{width:100% !important;position:relative !important;height:auto !important}
+}
+@media (max-width: 767px) and (min-width: 640px){
+  .logo-sub{font-size:9px !important}
+}
+</style>
+  <script src="assets/site.js?v=1" defer></script>
+  <link rel="stylesheet" href="assets/commun.css?v=2" />
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <div class="flag-stripe"><span class="s-green"></span><span class="s-white"></span><span class="s-red"></span></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./" class="logo"><img decoding="async" class="logo-img" src="images/logo-aslf-128.webp?v=3" alt="" width="44" height="44" /><div class="logo-text"><span class="logo-name">ASLF</span><span class="logo-sub">Association Somalilandaise de France</span></div></a>
+      <nav class="nav-desktop" aria-label="Menu principal"><a href="./">Accueil</a><div class="nav-item-drop"><a class="nav-drop-trigger" href="news.html">Actualités <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></a><div class="nav-dropdown"><a href="news.html">Toutes les actualités</a><a href="diplomatie.html">Diplomatie</a><a href="revue-de-presse.html">La presse francophone</a></div></div><div class="nav-item-drop"><a class="nav-drop-trigger" href="connaitre-somaliland.html">Le Somaliland <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></a><div class="nav-dropdown"><a href="connaitre-somaliland.html">Connaître le Somaliland</a><a href="connaitre-somaliland.html#livre">Le livre à télécharger</a><a href="liens-utiles.html">Liens utiles</a><a href="france-somaliland.html">La France et le Somaliland</a><a href="memoire.html">Mémoire : le génocide des Isaaq</a></div></div><div class="nav-item-drop"><a class="nav-drop-trigger active" href="association.html">L’association <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></a><div class="nav-dropdown"><a href="association.html">L’association</a><a href="actions-realisees.html">Actions réalisées</a><a href="presse.html" class="active" aria-current="page">Espace presse</a></div></div><div class="nav-item-drop"><a class="nav-drop-trigger" href="medias.html">Médias <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></a><div class="nav-dropdown"><a href="en-images.html">En images</a><a href="videos.html">Vidéos</a></div></div><a href="contact.html">Contact</a></nav>
+      <div class="header-actions"><a href="admin/" class="btn-gestion" rel="nofollow" aria-label="Espace de gestion" title="Espace de gestion"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></a><a href="bulletin-adhesion.html" class="btn-adherer"><span class="adh-long">Adhérer / Faire un don</span><span class="adh-court">Adhérer</span></a><button class="hamburger" type="button" onclick="toggleMenu()" aria-label="Ouvrir le menu" aria-controls="mobileMenu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+    </div>
+  </header>
+  <div class="mobile-menu" id="mobileMenu" onclick="closeMenu(event)">
+    <nav class="mobile-menu-inner" aria-label="Menu"><a href="./">Accueil</a><a href="news.html">Actualités</a><a href="connaitre-somaliland.html">Le Somaliland</a><a href="association.html" aria-current="page">L’association</a><a href="medias.html">Médias</a><a href="contact.html">Contact</a><a href="bulletin-adhesion.html" class="mobile-adherer">Adhérer / Faire un don</a></nav>
+  </div>
+
+  <main id="contenu">
+
+  <div class="breadcrumb"><a href="index.html">Accueil</a><span>›</span><a href="news.html">Actualités</a><span>›</span><span>La presse francophone</span></div>
+
+  <div class="page-content">
+    <h1 class="page-title">La presse francophone sur le Somaliland</h1>
+    <div class="page-divider"></div>
+
+    <p class="page-intro">Un an de presse en français, du 26 décembre 2025 au 28 novembre 2026 : presse française, belge, suisse, africaine francophone, et l’édition française du Times of Israël. 51 articles, du plus récent au plus ancien.</p>
+    <p class="note-discrete" style="margin:-12px 0 24px">Les titres sont ceux des médias et renvoient vers les articles ; les résumés d’une ligne sont les nôtres. Cette revue n’est pas exhaustive, et certains articles sont réservés aux abonnés. Les articles rapportent des points de vue opposés (Somalie, Union africaine, Israël, Somaliland) : ils sont cités, pas repris à notre compte.</p>
+    <p class="liens-pilule" style="margin:0 0 28px"><a href="news.html#slf-actus">Les actualités du mois</a><a href="diplomatie.html">Les grandes dates de la diplomatie</a></p>
+
+    <section class="fiche" aria-labelledby="m0">
+      <h2 id="m0">Novembre 2026</h2>
+      <p>Accréditation de l’ambassadeur israélien, expulsion de l’ambassadeur émirati de Mogadiscio.</p>
+      <dl>
+        <dt>3 nov.<br><span style="font-weight:500;color:#5c636a">ACP (Agence congolaise de presse)</span></dt><dd><a href="https://acp.cd/diplomatie/la-somalie-condamne-laccreditation-dun-ambassadeur-israelien-au-somaliland/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">La Somalie condamne l’accréditation d’un ambassadeur israélien au Somaliland</a><br>Mogadiscio juge l’accréditation de Michael Lotem « nulle et non avenue ».</dd>
+        <dt>19 nov.<br><span style="font-weight:500;color:#5c636a">RFI, repris par allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202611200444.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">« Faites vos valises et partez » – Le pays expulse l’ambassadeur des Émirats arabes unis</a><br>Mogadiscio accuse Abou Dhabi d’ingérence.</dd>
+        <dt>19 nov.<br><span style="font-weight:500;color:#5c636a">Africa Radio (AFP)</span></dt><dd><a href="https://www.africaradio.com/actualite-117467-somalie-le-gouvernement-expulse-l-ambassadeur-des-emirats-arabes-unis" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Somalie. Le gouvernement expulse l’ambassadeur des Émirats arabes unis</a><br>L’ambassadeur a 72 heures pour quitter le pays.</dd>
+        <dt>19 nov.<br><span style="font-weight:500;color:#5c636a">Wakat Séra (Burkina Faso)</span></dt><dd><a href="https://www.wakatsera.com/mogadiscio-expulse-lambassadeur-des-emirats-arabes-unis-pour-ingerence/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Mogadiscio expulse l’ambassadeur des Émirats arabes unis pour « ingérence »</a><br>La même décision, vue de Ouagadougou.</dd>
+        <dt>20 nov.<br><span style="font-weight:500;color:#5c636a">allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202611200718.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Mogadiscio expulse l’ambassadeur émirati sur fond de crise de souveraineté</a><br>Mogadiscio reproche aux Émirats leurs partenariats avec le Somaliland, le Puntland et le Jubaland.</dd>
+        <dt>20 nov.<br><span style="font-weight:500;color:#5c636a">Libnanews (Liban)</span></dt><dd><a href="https://libnanews.com/la-somalie-ordonne-le-depart-de-lambassadeur-emirati/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">La Somalie ordonne le départ de l’ambassadeur émirati</a><br>Abou Dhabi affirme avoir fermé son ambassade dès janvier 2026.</dd>
+      </dl>
+    </section>
+    <section class="fiche" aria-labelledby="m1">
+      <h2 id="m1">Octobre 2026</h2>
+      <p>Mogadiscio, Le Caire et Asmara se rapprochent ; Donald Trump parle du Somaliland comme d’un « pays ».</p>
+      <dl>
+        <dt>5 oct.<br><span style="font-weight:500;color:#5c636a">allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202610050370.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Sommet d’El-Alamein…</a><br>Un sommet régional en Égypte autour de la Somalie.</dd>
+        <dt>8 oct.<br><span style="font-weight:500;color:#5c636a">RFI, repris par allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202610080293.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Éthiopie – Quatre pays réunis en Égypte…</a><br>Égypte, Somalie, Soudan et Érythrée face à l’Éthiopie.</dd>
+        <dt>12 oct.<br><span style="font-weight:500;color:#5c636a">allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202610120437.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">L’Égypte, le Soudan, l’Érythrée et la Somalie se réunissent…</a><br>La suite de la concertation régionale.</dd>
+        <dt>15 oct.<br><span style="font-weight:500;color:#5c636a">RFI, repris par allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202610150545.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Donald Trump évoque le Somaliland comme un « pays »…</a><br>Les propos du président américain lors d’un meeting dans l’Ohio, le 12 octobre.</dd>
+        <dt>15 oct.<br><span style="font-weight:500;color:#5c636a">Times of Israël (AFP)</span></dt><dd><a href="https://fr.timesofisrael.com/le-somaliland-exulte-apres-que-trump-la-distingue-de-la-somalie/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Le Somaliland exulte après que Trump l’a distingué de la Somalie</a><br>Des habitants de Hargeisa remercient Donald Trump après ses propos.</dd>
+      </dl>
+    </section>
+    <section class="fiche" aria-labelledby="m2">
+      <h2 id="m2">Septembre 2026</h2>
+      <p>Le président Irro à Washington, en marge de l’Assemblée générale de l’ONU.</p>
+      <dl>
+        <dt>10 sept.<br><span style="font-weight:500;color:#5c636a">RFI, repris par allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202609100353.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">En marge de l’Assemblée générale de l’ONU, le travail de lobbying du Somaliland…</a><br>La diplomatie somalilandaise à New York et à Washington.</dd>
+        <dt>10 sept.<br><span style="font-weight:500;color:#5c636a">i24news (français)</span></dt><dd><a href="https://www.i24news.tv/fr/actu/international/moyen-orient/artc-le-somaliland-pret-a-envoyer-2-000-soldats-dans-la-bande-de-gaza" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Le Somaliland prêt à envoyer 2 000 soldats dans la bande de Gaza</a><br>Le président se dit prêt à contribuer à la force de stabilisation si Washington ou Israël le demandent.</dd>
+        <dt>14 sept.<br><span style="font-weight:500;color:#5c636a">Afrik.com</span></dt><dd><a href="https://www.afrik.com/somaliland-washington-irro-berbera-reconnaissance-etats-unis" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Somaliland : à Washington, Irro met Berbera dans la balance pour convaincre les États-Unis</a><br>Port, minerais critiques ; le Département d’État maintient la ligne d’une seule Somalie.</dd>
+      </dl>
+    </section>
+    <section class="fiche" aria-labelledby="m3">
+      <h2 id="m3">Août 2026</h2>
+      <p>Peu d’articles en français ce mois-ci : les faits marquants n’ont été relayés qu’en anglais.</p>
+      <dl>
+        <dt>2 août<br><span style="font-weight:500;color:#5c636a">Somaliland Chronicle (en anglais)</span></dt><dd><a href="https://somalilandchronicle.com/2026/08/02/somalia-inaugurates-military-facility-in-las-anod-drawing-formal-protest-from-somaliland/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Le Premier ministre somalien inaugure une installation militaire à Las Anod ; Hargeisa proteste</a><br>Source en anglais.</dd>
+        <dt>23 août<br><span style="font-weight:500;color:#5c636a">Israel Hayom (en anglais)</span></dt><dd><a href="https://israelhayom.com/2026/08/23/somaliland-red-sea-bases-recognition" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Dans un entretien à The Economist, le président Irro invite Israël et les États-Unis à installer des bases à Berbera</a><br>Source en anglais.</dd>
+      </dl>
+    </section>
+    <section class="fiche" aria-labelledby="m4">
+      <h2 id="m4">Juillet 2026</h2>
+      <p>Nouvelle enquête du Monde sur Berbera.</p>
+      <dl>
+        <dt>7 juil.<br><span style="font-weight:500;color:#5c636a">Le Monde</span></dt><dd><a href="https://www.dawan.africa/news/le-monde-uae-quietly-builds-military-base-in-somaliland-for-us-and-israeli-allies" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Nouvelle enquête : une base construite à Berbera par les Émirats</a><br>Selon le quotidien, l’installation serait opérationnelle (lien : compte rendu en anglais de Dawan Africa).</dd>
+      </dl>
+    </section>
+    <section class="fiche" aria-labelledby="m5">
+      <h2 id="m5">Juin 2026</h2>
+      <p>Première visite d’État du président Irro en Israël.</p>
+      <dl>
+        <dt>17 juin<br><span style="font-weight:500;color:#5c636a">Boursorama (Reuters)</span></dt><dd><a href="https://www.boursorama.com/actualite-economique/actualites/pas-de-discussions-en-vue-d-installer-une-base-israelienne-au-somaliland-ministre-9b05923e90f8057c8ad19c6a9676141c" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Pas de discussions en vue d’installer une base israélienne au Somaliland – ministre</a><br>Le ministre de la Défense parle de « rumeurs » ; Israël forme l’armée et la police.</dd>
+        <dt>18 juin<br><span style="font-weight:500;color:#5c636a">Le Grand Continent</span></dt><dd><a href="https://legrandcontinent.eu/fr/2026/06/18/pourquoi-israel-opere-t-il-un-rapprochement-avec-le-somaliland/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Pourquoi Israël opère-t-il un rapprochement avec le Somaliland ?</a><br>Une fiche de synthèse : intérêts, réactions, pays susceptibles de suivre.</dd>
+      </dl>
+    </section>
+    <section class="fiche" aria-labelledby="m6">
+      <h2 id="m6">Mai 2026</h2>
+      <p>35 ans de la déclaration d’indépendance, ambassade à Jérusalem.</p>
+      <dl>
+        <dt>19 mai<br><span style="font-weight:500;color:#5c636a">Afrik.com</span></dt><dd><a href="https://www.afrik.com/somaliland-retour-sur-un-18-mai-sous-reconnaissance-israelienne" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Somaliland : retour sur un 18 mai sous reconnaissance israélienne</a><br>Le 35<sup>e</sup> anniversaire de la déclaration d’indépendance, et les discussions autour d’une base.</dd>
+        <dt>19 mai<br><span style="font-weight:500;color:#5c636a">Times of Israël</span></dt><dd><a href="https://fr.timesofisrael.com/le-somaliland-va-ouvrir-sa-toute-premiere-ambassade-a-jerusalem/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Le Somaliland va ouvrir sa toute première ambassade à Jérusalem</a><br>L’ambassadeur Mohamed Hagi remet ses lettres de créance au président Herzog le 18 mai.</dd>
+      </dl>
+    </section>
+    <section class="fiche" aria-labelledby="m7">
+      <h2 id="m7">Avril 2026</h2>
+      <p>La presse française enquête sur Berbera.</p>
+      <dl>
+        <dt>6 avr.<br><span style="font-weight:500;color:#5c636a">Le Monde</span></dt><dd><a href="https://www.geeska.com/en/frances-le-monde-reports-military-build-somalilands-berbera-airport" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Enquête sur d’importants travaux militaires à l’aéroport de Berbera</a><br>Images satellites d’octobre 2025 à mars 2026 : tranchées et dépôts enterrés, travaux attribués aux Émirats (lien : compte rendu en anglais de Geeska ; l’article du Monde est réservé aux abonnés).</dd>
+        <dt>27 avr.<br><span style="font-weight:500;color:#5c636a">IRIS</span></dt><dd><a href="https://www.iris-france.org/somaliland-longue-route-vers-la-reconnaissance/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Somaliland : longue route vers la reconnaissance</a><br>Entretien avec Géraldine Pinauldt, chercheuse associée, spécialiste de la Corne de l’Afrique.</dd>
+      </dl>
+    </section>
+    <section class="fiche" aria-labelledby="m8">
+      <h2 id="m8">Mars 2026</h2>
+      <p>Djibouti et Mogadiscio mettent en garde contre une base israélienne.</p>
+      <dl>
+        <dt>Mars<br><span style="font-weight:500;color:#5c636a">Jeune Afrique (numéro de mars)</span></dt><dd><a href="https://www.geeska.com/en/guelleh-blasts-uae-factor-discord" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Grand entretien avec Ismaïl Omar Guelleh, avant la présidentielle djiboutienne du 10 avril</a><br>Le président djiboutien dit redouter une base israélienne à Berbera (lien : compte rendu en anglais de Geeska).</dd>
+        <dt>Mars<br><span style="font-weight:500;color:#5c636a">Senego (Sénégal)</span></dt><dd><a href="https://senego.com/en-cas-de-presence-militaire-israelienne-au-somaliland-la-riposte-physique-que-la-somalie-sengage-a-activer_1922731.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">En cas de présence militaire israélienne au Somaliland, la riposte physique que la Somalie s’engage à activer</a><br>Mogadiscio pose une « ligne rouge » sur toute base israélienne.</dd>
+      </dl>
+    </section>
+    <section class="fiche" aria-labelledby="m9">
+      <h2 id="m9">Février 2026</h2>
+      <p>Premiers ambassadeurs, offres faites aux États-Unis.</p>
+      <dl>
+        <dt>22 févr.<br><span style="font-weight:500;color:#5c636a">Times of Israël (AFP)</span></dt><dd><a href="https://fr.timesofisrael.com/au-somaliland-des-musulmans-qui-aiment-israel/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Au Somaliland, des musulmans qui aiment Israël</a><br>Reportage à Hargeisa sur le regard des habitants envers Israël.</dd>
+        <dt>26 févr.<br><span style="font-weight:500;color:#5c636a">Times of Israël</span></dt><dd><a href="https://fr.timesofisrael.com/le-somaliland-nomme-un-ambassadeur-en-israel/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Le Somaliland nomme un ambassadeur en Israël</a><br>Mohamed Omar Hagi Mohamoud devient le premier ambassadeur du Somaliland en Israël.</dd>
+      </dl>
+    </section>
+    <section class="fiche" aria-labelledby="m10">
+      <h2 id="m10">Janvier 2026</h2>
+      <p>La question d’une base israélienne et la crise entre Mogadiscio et les Émirats.</p>
+      <dl>
+        <dt>2 janv.<br><span style="font-weight:500;color:#5c636a">RFI, repris par allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202601020128.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Le Somaliland nie avoir accepté l’implantation d’une base militaire en échange de sa reconnaissance par Israël</a><br>Hargeisa dément les « conditions » avancées par le président somalien.</dd>
+        <dt>3 janv.<br><span style="font-weight:500;color:#5c636a">Times of Israël (AFP)</span></dt><dd><a href="https://fr.timesofisrael.com/le-somaliland-nouvel-atout-disrael-pour-contrer-la-turquie-et-les-houthis/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Le Somaliland, nouvel atout d’Israël pour contrer la Turquie et les Houthis ?</a><br>Ce que la reconnaissance apporte à Israël face à la Turquie et aux Houthis.</dd>
+        <dt>14 janv.<br><span style="font-weight:500;color:#5c636a">Le360 Afrique (Maroc)</span></dt><dd><a href="https://afrique.le360.ma/politique/le-somaliland-au-coeur-de-tensions-geopolitiques-qui-le-depassent_OKFUCNVU5JFWZB3X3OGZG62LAE/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Le Somaliland au cœur de tensions géopolitiques qui le dépassent</a><br>Un territoire pris dans des rivalités régionales qui le dépassent.</dd>
+        <dt>15 janv.<br><span style="font-weight:500;color:#5c636a">RFI, repris par allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202601150378.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Somaliland – Le port de Berbera au cœur des tensions entre la Somalie et les Émirats arabes unis</a><br>Le 12 janvier, Mogadiscio annule ses accords avec les Émirats ; le port de Berbera au centre du conflit.</dd>
+      </dl>
+    </section>
+    <section class="fiche" aria-labelledby="m11">
+      <h2 id="m11">Décembre 2025</h2>
+      <p>La reconnaissance par Israël, le 26 décembre, déclenche la plus forte couverture de l’année en français.</p>
+      <dl>
+        <dt>26-27 déc.<br><span style="font-weight:500;color:#5c636a">Le Temps (Suisse)</span></dt><dd><a href="https://www.letemps.ch/articles/un-moment-historique-israel-devient-le-premier-pays-a-reconnaitre-le-somaliland" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">« Un moment historique » : Israël devient le premier pays à reconnaître le Somaliland</a><br>Benyamin Netanyahou annonce la reconnaissance ; l’Égypte, la Turquie, la Somalie et Djibouti condamnent.</dd>
+        <dt>27 déc.<br><span style="font-weight:500;color:#5c636a">La Libre Belgique (AFP)</span></dt><dd><a href="https://www.lalibre.be/dernieres-depeches/2025/12/27/israel-reconnait-le-somaliland-comme-un-etat-souverain-et-indigne-mogadiscio-2HDQYMYR6ZCU5NE376VFCP32AA/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Israël reconnaît le Somaliland comme un « État souverain » et indigne Mogadiscio</a><br>Mogadiscio dénonce une « attaque délibérée » contre sa souveraineté ; liesse dans les rues de Hargeisa.</dd>
+        <dt>27 déc.<br><span style="font-weight:500;color:#5c636a">La Libre Belgique (AFP)</span></dt><dd><a href="https://www.lalibre.be/international/afrique/2025/12/27/lue-appelle-au-respect-de-la-souverainete-de-la-somalie-SUEJXSXZK5D5DHH2Q2J6LITA7A/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">L’UE appelle au respect de la souveraineté de la Somalie</a><br>L’Union européenne rappelle l’unité de la Somalie et encourage le dialogue entre Hargeisa et Mogadiscio.</dd>
+        <dt>27 déc.<br><span style="font-weight:500;color:#5c636a">Tchadinfos</span></dt><dd><a href="https://tchadinfos.com/2025/12/27/lunion-africaine-rejette-toute-reconnaissance-du-somaliland/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">L’Union africaine rejette toute reconnaissance du Somaliland</a><br>La position de l’Union africaine, relayée par la presse tchadienne.</dd>
+        <dt>27 déc.<br><span style="font-weight:500;color:#5c636a">Times of Israël (éd. française)</span></dt><dd><a href="https://fr.timesofisrael.com/au-somaliland-le-peuple-vit-un-reve-apres-la-reconnaissance-par-israel/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Au Somaliland, le peuple vit « un rêve » après la reconnaissance par Israël</a><br>La liesse à Hargeisa.</dd>
+        <dt>27 déc.<br><span style="font-weight:500;color:#5c636a">Times of Israël</span></dt><dd><a href="https://fr.timesofisrael.com/le-somaliland-celebre-la-reconnaissance-disrael-concert-de-condamnations/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Le Somaliland célèbre la reconnaissance d’Israël ; concert de condamnations</a><br>Les célébrations et les réactions hostiles.</dd>
+        <dt>28 déc.<br><span style="font-weight:500;color:#5c636a">RFI, repris par allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202512280076.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Reconnaissance du Somaliland par Israël – « Il s’agit de sécuriser un accès à la mer Rouge et à l’Afrique aussi »</a><br>Le chercheur Marc Lavergne explique l’intérêt d’Israël : la mer Rouge et un allié en Afrique.</dd>
+        <dt>28 déc.<br><span style="font-weight:500;color:#5c636a">ACP (Agence congolaise de presse)</span></dt><dd><a href="https://acp.cd/diplomatie/la-reconnaissance-par-israel-du-somaliland-menace-la-stabilite-de-la-region-president-somalien/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">La reconnaissance par Israël du Somaliland menace la stabilité de la région (président somalien)</a><br>Hassan Cheikh Mohamoud accuse la décision d’encourager les sécessions.</dd>
+        <dt>28 déc.<br><span style="font-weight:500;color:#5c636a">Jeune Afrique</span></dt><dd><a href="https://www.jeuneafrique.com/1752876/politique/pour-le-president-somalien-la-reconnaissance-du-somaliland-par-israel-menace-la-stabilite-de-la-region/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Pour le président somalien, la reconnaissance du Somaliland par Israël « menace » la stabilité de la région</a><br>La même déclaration, dans l’hebdomadaire panafricain.</dd>
+        <dt>28 déc.<br><span style="font-weight:500;color:#5c636a">Paris Match Belgique</span></dt><dd><a href="https://parismatch.be/actualites/monde/2025/12/28/lonu-se-reunira-en-urgence-lundi-suite-a-la-reconnaissance-du-somaliland-par-israel-7CC6G7MHW5AXFFS4N7GFF3T5MU/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">L’ONU se réunira en urgence lundi suite à la reconnaissance du Somaliland par Israël</a><br>Annonce d’une réunion d’urgence du Conseil de sécurité.</dd>
+        <dt>29 déc.<br><span style="font-weight:500;color:#5c636a">ONU, couverture des réunions</span></dt><dd><a href="https://press.un.org/fr/2025/16270.doc.htm" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Somalie : vives contestations de la reconnaissance du Somaliland par Israël lors de la réunion du Conseil de sécurité demandée par les A3+</a><br>Le compte rendu officiel, en français ; la France y réaffirme son attachement à l’unité de la Somalie et au dialogue.</dd>
+        <dt>29 déc.<br><span style="font-weight:500;color:#5c636a">ONU Info, repris par allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202512300109.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Reconnaissance du « Somaliland » par Israël – L’ONU affirme le respect de l’unité de la Somalie</a><br>Devant le Conseil, l’ONU rappelle la résolution 2809 du 23 décembre 2025.</dd>
+        <dt>29 déc.<br><span style="font-weight:500;color:#5c636a">TelQuel (Maroc)</span></dt><dd><a href="https://telquel.ma/instant-t/2025/12/29/la-ligue-arabe-voit-dans-la-reconnaissance-israelienne-du-somaliland-un-attentat-contre-la-securite_1967818/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">La Ligue arabe voit dans la reconnaissance israélienne du Somaliland un « attentat » contre la sécurité…</a><br>La réaction de la Ligue arabe.</dd>
+        <dt>29 déc.<br><span style="font-weight:500;color:#5c636a">Times of Israël</span></dt><dd><a href="https://fr.timesofisrael.com/le-chef-des-houthis-menace-de-cibler-toute-presence-israelienne-au-somaliland/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Le chef des Houthis menace de « cibler » toute présence israélienne au Somaliland</a><br>La menace des rebelles yéménites.</dd>
+        <dt>30 déc.<br><span style="font-weight:500;color:#5c636a">RFI, repris par allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202512300118.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">La reconnaissance par Israël du Somaliland suscite une pluie de condamnations</a><br>Somalie, Union africaine, Union européenne, Ligue arabe… ; au Somaliland, rassemblements de joie le 28 décembre.</dd>
+        <dt>30 déc.<br><span style="font-weight:500;color:#5c636a">allAfrica</span></dt><dd><a href="https://fr.allafrica.com/stories/202512300328.html" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">ONU – Le Conseil de sécurité divisé après la reconnaissance du Somaliland par Israël</a><br>Les membres du Conseil de sécurité divisés sur la reconnaissance.</dd>
+        <dt>30 déc.<br><span style="font-weight:500;color:#5c636a">Times of Israël</span></dt><dd><a href="https://fr.timesofisrael.com/israel-rejette-les-critiques-apres-sa-reconnaissance-du-somaliland/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Israël rejette les critiques après sa reconnaissance du Somaliland</a><br>Jérusalem défend sa décision.</dd>
+        <dt>31 déc.<br><span style="font-weight:500;color:#5c636a">DH Les Sports+ (AFP)</span></dt><dd><a href="https://www.dhnet.be/dernieres-depeches/2025/12/31/le-somaliland-nouvel-atout-geostrategique-disrael-4KHUIMB5K5FBHBXKPOTLB3MSZI/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Le Somaliland, nouvel atout géostratégique d’Israël ?</a><br>Un accès à la mer Rouge et au golfe d’Aden, face à l’Iran et aux Houthis.</dd>
+        <dt>Fin déc.<br><span style="font-weight:500;color:#5c636a">Slate.fr</span></dt><dd><a href="https://www.slate.fr/monde/reconnaissance-somaliland-israel-comment-interpreter-decision-inedite-diplomatie-afrique-territoire-independance-somalie-mer-rouge" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">Reconnaissance du Somaliland par Israël : comment interpréter cette décision inédite ?</a><br>Un décryptage : un succès pour le président Irro, peut-être un « cadeau empoisonné » à moyen terme.</dd>
+        <dt>Fin déc.<br><span style="font-weight:500;color:#5c636a">APA News</span></dt><dd><a href="https://fr.apanews.net/diplomacy/dautres-pays-en-lice-pour-reconnaitre-le-somaliland/" target="_blank" rel="noopener noreferrer" style="color:#006830;font-weight:600">D’autres pays en lice pour reconnaître le Somaliland</a><br>Les pays susceptibles de suivre Israël.</dd>
+      </dl>
+    </section>
+    <section class="fiche" aria-labelledby="h-analyses">
+      <h2 id="h-analyses">Pour aller plus loin : les analyses en français</h2>
+      <ul class="telechargements">
+        <li><a href="https://www.iris-france.org/somaliland-longue-route-vers-la-reconnaissance/" target="_blank" rel="noopener noreferrer"><span class="format">IRIS</span><span>Somaliland : longue route vers la reconnaissance<small>27 avril 2026</small></span></a></li>
+        <li><a href="https://legrandcontinent.eu/fr/2026/06/18/pourquoi-israel-opere-t-il-un-rapprochement-avec-le-somaliland/" target="_blank" rel="noopener noreferrer"><span class="format">GC</span><span>Pourquoi Israël opère-t-il un rapprochement avec le Somaliland ?<small>Le Grand Continent, 18 juin 2026</small></span></a></li>
+        <li><a href="https://issafrica.org/fr/iss-today/gel-des-discussions-sur-le-somaliland-a-l-ua-l-imperatif-d-une-issue-politique" target="_blank" rel="noopener noreferrer"><span class="format">ISS</span><span>Gel des discussions sur le Somaliland à l’UA : l’impératif d’une issue politique<small>ISS Africa, 11 février 2026</small></span></a></li>
+        <li><a href="https://www.slate.fr/monde/reconnaissance-somaliland-israel-comment-interpreter-decision-inedite-diplomatie-afrique-territoire-independance-somalie-mer-rouge" target="_blank" rel="noopener noreferrer"><span class="format">Slate</span><span>Reconnaissance du Somaliland par Israël : comment interpréter cette décision inédite ?<small>Slate.fr, décembre 2025</small></span></a></li>
+      </ul>
+    </section>
+  </div>
+
+  </main>
+
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand"><div class="logo"><img decoding="async" class="logo-img" src="images/logo-aslf-128.webp?v=3" alt="" width="44" height="44" /><div class="logo-text"><span class="logo-name">ASLF</span><span class="logo-sub" style="color:rgba(255,255,255,.6)">Association Somalilandaise de France</span></div></div><p>Organisation militante et à vocation humaine, œuvrant pour la reconnaissance du Somaliland et l'amitié franco-somalilandaise depuis plus de 20 ans.</p></div>
+      <div class="footer-col"><h4>Navigation</h4><ul><li><a href="./">Accueil</a></li><li><a href="news.html">Actualités</a></li><li><a href="connaitre-somaliland.html">Le Somaliland</a></li><li><a href="association.html">L’association</a></li><li><a href="medias.html">Médias</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Aller plus loin</h4><ul><li><a href="actions-realisees.html">Actions réalisées</a></li><li><a href="diplomatie.html">Diplomatie</a></li><li><a href="liens-utiles.html">Liens utiles</a></li><li><a href="france-somaliland.html">La France et le Somaliland</a></li><li><a href="en.html" lang="en">ASLF in English</a></li><li><a href="so.html" lang="so">ASLF af-Soomaali</a></li><li><a href="bulletin-adhesion.html">Adhérer / Faire un don</a></li><li><a href="presse.html">Espace presse</a></li><li><a href="mentions-legales.html">Mentions légales et confidentialité</a></li><li><a href="admin/" rel="nofollow">Espace de gestion</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><div class="flag-stripe" style="margin-bottom:12px;height:3px;"></div>© 2026 Association Somalilandaise de France (ASLF) · Tous droits réservés<!--MAJ--></div>
+  </footer>
+</body>
+</html>

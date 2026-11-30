@@ -289,6 +289,7 @@ function sitemap(): string
     foreach (SECTIONS as $s) $pages[] = $s['page'];
     $pages[] = 'mentions-legales.html';
     $pages[] = 'presse.html';
+    foreach (['france-somaliland.html', 'memoire.html', 'revue-de-presse.html', 'en.html', 'so.html'] as $p) $pages[] = $p;
     foreach (array_unique($pages) as $p) {
         if ($p === '' || is_file(PUBLIC_DIR . '/' . $p)) $urls[] = '  <url><loc>' . esc_html(absolute_url('/' . $p)) . '</loc></url>';
     }
