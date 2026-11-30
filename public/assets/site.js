@@ -73,7 +73,7 @@
     const body = h('div', 'news-card-body');
     const cat = h('span', 'news-cat ' + (a.tone || 'actions'), a.categoryLabel || a.sectionLabel || 'Article');
     body.append(cat);
-    if (opts.badge && Date.now() - Date.parse(a.date) < 7 * 86400 * 1000) cat.append(h('span', 'news-new', 'Nouveau'));
+    if (opts.badge && Date.now() - Date.parse(a.published || a.date) < 7 * 86400 * 1000) cat.append(h('span', 'news-new', 'Nouveau'));
     body.append(h(opts.heading || 'h3', 'news-title', a.title || 'Sans titre'));
     if (a.chapeau) body.append(h('p', 'news-excerpt', a.chapeau));
     const meta = h('div', 'news-meta');
@@ -169,12 +169,14 @@
       list = (await fetchArticles()).filter((a) => a.section === page);
     }
     const footer = document.querySelector('footer');
+    // Une page peut choisir l'endroit et le titre de la liste : <div id="articles-rubrique" data-titre="…"></div>
+    const anchor = document.getElementById('articles-rubrique');
     if (!list || !list.length || !footer) return;
     const wrap = h('section');
     wrap.id = 'slf-section-wrap';
     wrap.setAttribute('aria-labelledby', 'slf-section-title');
     const head = h('div', 'sec-head');
-    const title = h('h2', null, 'Articles de cette rubrique');
+    const title = h('h2', null, (anchor && anchor.dataset.titre) || 'Articles de cette rubrique');
     title.id = 'slf-section-title';
     const all = h('a', null, 'Toutes les actualités →');
     all.href = 'news.html';
@@ -183,7 +185,8 @@
     grid.id = 'slf-section-grid';
     list.forEach((a) => grid.append(card(a, { heading: 'h3', author: true })));
     wrap.append(head, grid);
-    footer.parentNode.insertBefore(wrap, footer);
+    if (anchor) anchor.replaceWith(wrap);
+    else footer.parentNode.insertBefore(wrap, footer);
   }
 
   // ── Page article ──────────────────────────────────────────────────────────
@@ -425,6 +428,13 @@
       if (btn) { btn.disabled = false; btn.innerHTML = label; }
     }
   };
+
+  // ── Lien direct vers un sujet du formulaire : contact.html?sujet=presse ────
+  const sujet = document.getElementById('sujet');
+  if (sujet && sujet.tagName === 'SELECT') {
+    const want = new URLSearchParams(location.search).get('sujet');
+    if (want && [...sujet.options].some((o) => o.value === want && !o.disabled)) sujet.value = want;
+  }
 
   // ── Démarrage ─────────────────────────────────────────────────────────────
   const data = readData();

@@ -18,7 +18,7 @@
 
   const el = {
     title: $('#title'), chapeau: $('#chapeau'), content: $('#content'), coverAlt: $('#cover-alt'),
-    author: $('#author'), category: $('#category'), publishAt: $('#publish-at'),
+    author: $('#author'), category: $('#category'), publishAt: $('#publish-at'), eventDate: $('#event-date'),
     seoTitle: $('#seo-title'), metaDesc: $('#meta-desc'), slug: $('#slug'),
     primary: $('#btn-primary'), secondary: $('#btn-secondary'), preview: $('#btn-preview'),
   };
@@ -63,6 +63,7 @@
       videos: state.videos.slice(),
       attachments: state.attachments.map((d) => ({ ...d })),
       publishAt: fromLocalInput(el.publishAt.value),
+      eventDate: el.eventDate.value,
       seoTitle: el.seoTitle.value.trim(),
       metaDesc: el.metaDesc.value.trim(),
       slug: el.slug.value.trim(),
@@ -79,6 +80,7 @@
     el.author.value = a.author || '';
     el.category.value = a.categoryKey || '';
     el.publishAt.value = a.status === 'planifié' && a.publishAt ? toLocalInput(a.publishAt) : '';
+    el.eventDate.value = a.eventDate || '';
     el.seoTitle.value = a.seoTitle || '';
     el.metaDesc.value = a.metaDesc || '';
     el.slug.value = a.slug || '';
@@ -89,6 +91,7 @@
     state.attachments = (a.attachments || []).filter((d) => d && d.url);
     state.section = CFG.section(a.section).key;
     if (el.publishAt.value) $('#more-schedule').open = true;
+    if (el.eventDate.value) $('#more-event').open = true;
     if (state.gallery.length) $('#more-gallery').open = true;
     if (state.videos.length) $('#more-video').open = true;
     if (state.attachments.length) $('#more-docs').open = true;
@@ -582,7 +585,7 @@
       sectionLabel: sec.label, sectionPage: sec.page,
       categoryLabel: cat ? cat.label : sec.label, tone: cat ? cat.tone : 'actions',
       author: data.author || 'Rédaction ASLF',
-      date: data.publishAt || (server && server.date) || new Date().toISOString(),
+      date: data.eventDate ? data.eventDate + 'T12:00:00.000Z' : (data.publishAt || (server && server.date) || new Date().toISOString()),
       views: server ? server.views : 0,
       readMinutes: Math.max(1, Math.round(SAN.toText(data.content).split(' ').length / 200)),
       videos: data.videos.map((u) => ({ url: u })),

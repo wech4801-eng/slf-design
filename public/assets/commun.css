@@ -95,3 +95,116 @@
   .step-content h3 { grid-column: 2; margin: 0 !important; }
   .step-content p, .step-content > :not(h3) { grid-column: 1 / -1; margin: 0; }
 }
+
+/* Accessibilité : lien d'évitement, zone principale et gris lisibles (contraste 4,5:1 minimum, WCAG AA) */
+.lien-evitement{position:absolute;left:-9999px;top:0;z-index:1000;background:#006830;color:#fff;padding:10px 16px;border-radius:0 0 8px 0;font-weight:600;text-decoration:none}
+.lien-evitement:focus{left:0}
+main{display:block}
+html:root{--gray-400:#676d74;--gray-600:#5c636a}
+body .breadcrumb{color:#5c636a}
+body .page-subtitle,body .home-section-head .lead,body .news-meta{color:#5c636a}
+body .footer-bottom,body .footer-bottom .page-maj{color:#a1a6ab}
+body .step-content a{color:#006830}
+
+/* ── Pages « Actions réalisées », « L'association » et « Espace presse » ───────────────────────── */
+.page-intro { font-size: 17px; line-height: 1.75; color: #343a40; margin: 0 0 28px; max-width: 760px; }
+
+/* Chiffres clés */
+.chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 40px; padding: 0; list-style: none; }
+@media (min-width: 768px) { .chiffres { grid-template-columns: repeat(4, 1fr); } }
+.chiffre { background: #fff; border-radius: 12px; padding: 18px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); border-top: 3px solid #00843D; }
+.chiffre strong { display: block; font-family: var(--font-display, Georgia, serif); font-size: 28px; line-height: 1.1; color: #006830; }
+.chiffre span { display: block; margin-top: 6px; font-size: 13.5px; line-height: 1.45; color: #5c636a; }
+
+.bloc-titre { font-family: var(--font-display, Georgia, serif); font-size: 24px; color: #006830; margin: 8px 0 18px; }
+
+/* Frise des actions (du plus récent au plus ancien) */
+.frise { list-style: none; margin: 0 0 40px; padding: 0; position: relative; }
+.frise::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 2px; background: #cfe9da; }
+.etape { position: relative; padding-left: 34px; margin-bottom: 26px; }
+.etape:last-child { margin-bottom: 0; }
+.etape::before { content: ""; position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid #00843D; box-sizing: border-box; }
+.etape-date { margin: 0 0 8px; font-size: 13px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #006830; }
+.etape-date .lieu { font-weight: 500; letter-spacing: 0; text-transform: none; color: #5c636a; }
+.etape-carte { display: grid; grid-template-columns: 1fr; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.etape-carte > img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #e8f5ee; }
+@media (min-width: 768px) {
+  .etape-carte { grid-template-columns: 280px 1fr; }
+  .etape-carte > img { height: 100%; min-height: 220px; aspect-ratio: auto; }
+  .etape-carte.sans-image { grid-template-columns: 1fr; }
+}
+.etape-carte.sans-image { border-left: 4px solid #00843D; }
+.etape-corps { padding: 20px 22px; }
+.etape-corps h3 { font-size: 19px; line-height: 1.3; color: #212529; margin: 0 0 8px; }
+.etape-corps p { font-size: 15px; line-height: 1.7; color: #343a40; margin: 0 0 10px; }
+.theme { display: inline-block; margin-bottom: 10px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: #e8f5ee; color: #006830; }
+.theme.diplomatie { background: #e8f0fe; color: #1a56db; }
+.theme.culture { background: #f0e6ff; color: #6b21a8; }
+.theme.memoire { background: #fef3c7; color: #92400e; }
+.liens-pilule { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.liens-pilule a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; background: #e8f5ee; color: #006830; text-decoration: none; }
+.liens-pilule a:hover { background: #d3ecdf; }
+.liens-pilule a:focus-visible, .agir a:focus-visible, .carte a:focus-visible { outline: 3px solid #00843D; outline-offset: 2px; }
+
+/* Cartes « Aussi à notre actif » */
+.cartes { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 0 0 40px; }
+@media (min-width: 768px) { .cartes { grid-template-columns: repeat(3, 1fr); } }
+.carte { display: flex; flex-direction: column; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.carte > img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: #e8f5ee; }
+.carte .visuel { aspect-ratio: 4 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px; text-align: center; color: #fff; background: linear-gradient(135deg, #006830, #004d2a); }
+.carte .visuel strong { font-family: var(--font-display, Georgia, serif); font-size: 46px; line-height: 1; }
+.carte .visuel span { font-size: 14px; opacity: .9; }
+.carte-corps { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 18px 20px; }
+.carte-corps h3 { font-size: 17px; line-height: 1.35; color: #212529; margin: 0 0 8px; }
+.carte-corps p { font-size: 14.5px; line-height: 1.65; color: #343a40; margin: 0 0 10px; }
+.carte-corps .liens-pilule { margin-top: auto; padding-top: 6px; }
+
+/* Bandeau « Agir avec nous » */
+.agir { margin: 8px 0 0; padding: 28px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, #006830, #004d2a); }
+.agir h2 { font-family: var(--font-display, Georgia, serif); font-size: 24px; margin: 0 0 8px; color: #fff; }
+.agir p { margin: 0 0 16px; line-height: 1.7; opacity: .92; }
+.agir-boutons { display: flex; flex-wrap: wrap; gap: 10px; }
+.agir-boutons a { display: inline-flex; align-items: center; min-height: 46px; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 15px; text-decoration: none; }
+.agir-boutons .principal { background: #fff; color: #006830; }
+.agir-boutons .principal:hover { background: #e8f5ee; }
+.agir-boutons .secondaire { border: 2px solid rgba(255,255,255,.7); color: #fff; }
+.agir-boutons .secondaire:hover { background: rgba(255,255,255,.12); }
+.agir a:focus-visible { outline-color: #fff; }
+
+/* Articles de la rubrique placés dans la page (et non en bas) */
+.page-content #slf-section-wrap { margin: 0 0 40px; padding: 0; }
+
+/* L'association : le réseau des associations partenaires */
+.reseau { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 0; padding: 0; }
+.reseau li.siege { grid-column: 1 / -1; }
+@media (min-width: 860px) { .reseau { grid-template-columns: repeat(5, 1fr); } .reseau li.siege { grid-column: auto; } }
+.reseau li { border: 1px solid #cfe9da; border-radius: 10px; padding: 12px 14px; background: #f6fbf8; }
+.reseau li strong { display: block; font-size: 15px; color: #006830; }
+.reseau li span { display: block; margin-top: 2px; font-size: 13px; color: #5c636a; }
+.reseau li.siege { background: #006830; border-color: #006830; }
+.reseau li.siege strong, .reseau li.siege span { color: #fff; }
+
+/* L'association : le président */
+.president { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; margin: 4px 0 16px; }
+.president img { width: 96px; height: 120px; object-fit: cover; border-radius: 10px; background: #e8f5ee; }
+.president strong { display: block; font-size: 17px; color: #212529; }
+.president span { display: block; font-size: 14px; color: #5c636a; margin-top: 2px; }
+.president a { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: #006830; }
+
+/* Espace presse */
+.fiche { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin: 0 0 24px; }
+.fiche h2 { font-family: var(--font-display, Georgia, serif); font-size: 22px; color: #006830; margin: 0 0 14px; }
+.fiche p { line-height: 1.7; margin: 0 0 12px; color: #343a40; }
+.fiche p:last-child { margin-bottom: 0; }
+.fiche dl { display: grid; grid-template-columns: 1fr; gap: 4px 20px; margin: 0; }
+@media (min-width: 640px) { .fiche dl { grid-template-columns: 180px 1fr; } }
+.fiche dt { font-weight: 700; color: #212529; }
+.fiche dd { margin: 0 0 10px; color: #343a40; line-height: 1.6; }
+@media (min-width: 640px) { .fiche dd { margin: 0 0 8px; } }
+.telechargements { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.telechargements a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; border: 1px solid #e9ecef; border-radius: 10px; text-decoration: none; color: #212529; background: #f8f9fa; }
+.telechargements a:hover { border-color: #00843D; background: #e8f5ee; }
+.telechargements a:focus-visible { outline: 3px solid #00843D; outline-offset: 2px; }
+.telechargements .format { flex: 0 0 auto; min-width: 52px; padding: 4px 8px; border-radius: 6px; text-align: center; font-size: 12px; font-weight: 800; color: #fff; background: #00843D; }
+.telechargements small { display: block; color: #5c636a; font-size: 13px; }
+.note-discrete { font-size: 13.5px; color: #5c636a; line-height: 1.6; }

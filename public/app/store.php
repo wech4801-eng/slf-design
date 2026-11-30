@@ -13,6 +13,8 @@ const VIEW_WINDOW = 6 * 3600;
 const MAX_UPLOAD = 10 * 1024 * 1024;
 const UPLOAD_URL_RE = '~^/uploads/(\d{4})/(\d{2})/([\w-]{8,40})\.(webp|jpg|png|gif)$~';
 const MEMBER_FIELDS = ['prenom' => 80, 'nom' => 80, 'email' => 160, 'telephone' => 40, 'ville' => 80, 'statut' => 40, 'cotisation' => 40, 'adhesion' => 10, 'notes' => 2000];
+// Champs tenus par le site lui-même (voir adhesion.php) : conservés quand la fiche est modifiée
+const MEMBER_SERVER_FIELDS = ['numero', 'cotisations', 'source', 'inscritLe', 'jeton', 'doublon', 'rappels'];
 const SUBJECTS = [
     'adhesion' => 'Adhésion', 'don' => 'Don', 'benevole' => 'Bénévolat', 'projet' => 'Projet', 'presse' => 'Presse',
     'partenariat' => 'Partenariat', 'information' => 'Demande d’information', 'autre' => 'Autre',
@@ -86,11 +88,29 @@ function is_public(?array $a, ?int $now = null): bool
     return ($a['status'] ?? '') === 'planifié' && !empty($a['publishAt']) && ts($a['publishAt']) <= ($now ?? time());
 }
 
-/** Date affichée et utilisée pour le tri : date de publication réelle. */
+/**
+ * Date affichée et utilisée pour le tri : la date de l'événement si la rédaction l'a indiquée
+ * (article publié après coup sur un événement), sinon la date de publication réelle.
+ */
 function article_date(array $a): ?string
+{
+    if (!empty($a['eventDate']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $a['eventDate'])) return $a['eventDate'] . 'T12:00:00.000Z';
+    return publication_date($a);
+}
+
+/** Date de publication réelle (badge « Nouveau », plan du site). */
+function publication_date(array $a): ?string
 {
     if (($a['status'] ?? '') === 'planifié' && !empty($a['publishAt'])) return $a['publishAt'];
     return $a['publishedAt'] ?? $a['createdAt'] ?? $a['updatedAt'] ?? null;
+}
+
+/** Date d'événement saisie dans l'éditeur (AAAA-MM-JJ), ou vide. */
+function event_date(mixed $v): string
+{
+    $d = is_string($v) ? trim($v) : '';
+    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $d, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) return '';
+    return ((int) $m[1] >= 1960 && (int) $m[1] <= 2100) ? $d : '';
 }
 
 function article_from_row(array $r): array
@@ -181,6 +201,7 @@ function normalize_article(array $input, ?array $existing): array
         'author' => $author !== '' ? $author : 'Rédaction ASLF',
         'status' => $status,
         'publishAt' => $publishAt,
+        'eventDate' => event_date($input['eventDate'] ?? ''),
         'seoTitle' => plain($input['seoTitle'] ?? '', 80),
         'metaDesc' => plain($input['metaDesc'] ?? '', 220),
         'gallery' => $gallery,
@@ -218,6 +239,7 @@ function article_summary(array $a, bool $admin): array
         'tone' => $cat ? $cat['tone'] : 'actions',
         'author' => ($a['author'] ?? '') ?: 'Rédaction ASLF',
         'date' => article_date($a),
+        'published' => publication_date($a),
         'readMinutes' => max(1, (int) round(((int) ($a['words'] ?? 0) + count_words($chapeau)) / 200)),
         'views' => (int) ($a['views'] ?? 0),
     ];
@@ -241,6 +263,7 @@ function article_full(array $a, bool $admin): array
         'attachments' => $a['attachments'] ?? [],
         'seoTitle' => $a['seoTitle'] ?? '',
         'metaDesc' => $a['metaDesc'] ?? '',
+        'eventDate' => $a['eventDate'] ?? '',
         'createdAt' => $a['createdAt'] ?? null,
         'updatedAt' => $a['updatedAt'] ?? null,
     ];
@@ -390,6 +413,11 @@ function normalize_member(array $input, ?array $existing): array
     if ($m['prenom'] === '' && $m['nom'] === '') throw http_error(400, 'Indiquez au moins un nom ou un prénom.');
     if ($m['email'] !== '' && !preg_match(EMAIL_RE, $m['email'])) throw http_error(400, 'Cette adresse e-mail ne semble pas correcte.');
     if ($m['adhesion'] !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $m['adhesion'])) $m['adhesion'] = '';
+    // Paiement de la cotisation : chaque mois (virement permanent) ou en une fois pour l'année
+    $rythme = (string) ($input['rythme'] ?? ($existing['rythme'] ?? ''));
+    $m['rythme'] = in_array($rythme, RYTHMES, true) ? $rythme : 'annuel';
+    // Gérés par le site, jamais modifiables depuis la fiche : numéro, historique des cotisations…
+    foreach (MEMBER_SERVER_FIELDS as $k) if (isset($existing[$k])) $m[$k] = $existing[$k];
     $m['createdAt'] = $existing['createdAt'] ?? now_iso();
     $m['updatedAt'] = now_iso();
     return $m;
@@ -407,21 +435,18 @@ function list_members(): array
 
 function save_member(array $input, ?string $id = null): array
 {
-    $existing = null;
-    if ($id !== null) {
-        $st = db()->prepare('SELECT data FROM members WHERE id = ?');
-        $st->execute([$id]);
-        $d = $st->fetchColumn();
-        if ($d === false) throw http_error(404, 'Membre introuvable.');
-        $existing = json_decode((string) $d, true) ?: ['id' => $id];
-    }
-    $m = normalize_member($input, $existing);
-    $params = [$m['nom'], $m['prenom'], $m['createdAt'], $m['updatedAt'], json_text($m), $m['id']];
-    $sql = $existing
-        ? 'UPDATE members SET nom = ?, prenom = ?, created_at = ?, updated_at = ?, data = ? WHERE id = ?'
-        : 'INSERT INTO members (nom, prenom, created_at, updated_at, data, id) VALUES (?, ?, ?, ?, ?, ?)';
-    db()->prepare($sql)->execute($params);
-    return $m;
+    return with_write_lock(static function (PDO $pdo) use ($input, $id): array {
+        $existing = null;
+        if ($id !== null) {
+            $existing = get_member($id, $pdo);
+            if (!$existing) throw http_error(404, 'Membre introuvable.');
+        }
+        $m = normalize_member($input, $existing);
+        // Chaque nouveau membre reçoit automatiquement son numéro d'adhérent
+        if (empty($m['numero'])) $m['numero'] = member_number($pdo, member_year($m));
+        write_member($pdo, $m, $existing !== null);
+        return $m;
+    });
 }
 
 function delete_member(string $id): void
@@ -714,6 +739,9 @@ function daily_maintenance(): void
     foreach (glob(BACKUPS_DIR . '/aslf-*.sqlite') ?: [] as $f) {
         if (preg_match('/aslf-(\d{4}-\d{2}-\d{2})\.sqlite$/', $f, $m) && strtotime($m[1]) < time() - BACKUP_DAYS * 86400) @unlink($f);
     }
+
+    // Cotisations (après la sauvegarde) : passage annuel en « En retard », rappels par e-mail facultatifs
+    try { adhesion_maintenance(); } catch (Throwable $e) { log_error('entretien des adhésions : ' . $e->getMessage()); }
 }
 
 function last_backup(): ?string

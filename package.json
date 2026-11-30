@@ -1,6 +1,6 @@
 {
   "name": "aslf-site",
-  "version": "3.0.0",
+  "version": "3.3.0",
   "description": "Site de l'Association Somalilandaise de France (ASLF). Hébergement Hostinger : PHP 8 + SQLite, sans dépendance.",
   "private": true,
   "license": "UNLICENSED",

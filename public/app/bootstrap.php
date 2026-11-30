@@ -9,7 +9,7 @@
  */
 declare(strict_types=1);
 
-const ASLF_VERSION = '3.0.0';
+const ASLF_VERSION = '3.3.0';
 
 define('PUBLIC_DIR', dirname(__DIR__));
 define('DATA_DIR', rtrim((string) (getenv('ASLF_DATA_DIR') ?: dirname(PUBLIC_DIR) . '/aslf-data'), '/'));
@@ -120,6 +120,19 @@ function migrate_schema(PDO $pdo): void
             created_at TEXT NOT NULL
         )');
         setting_set('schema', '2', $pdo);
+    }
+    if ($version < 3) {
+        // v3 : adhésion en ligne — numéro d'adhérent unique, adresse e-mail indexée, compteurs annuels
+        $pdo->beginTransaction();
+        $pdo->exec('CREATE TABLE IF NOT EXISTS sequences (name TEXT PRIMARY KEY, value INTEGER NOT NULL)');
+        $cols = array_column($pdo->query('PRAGMA table_info(members)')->fetchAll(), 'name');
+        if (!in_array('numero', $cols, true)) $pdo->exec('ALTER TABLE members ADD COLUMN numero TEXT');
+        if (!in_array('email', $cols, true)) $pdo->exec("ALTER TABLE members ADD COLUMN email TEXT NOT NULL DEFAULT ''");
+        $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS members_numero ON members(numero) WHERE numero IS NOT NULL');
+        $pdo->exec('CREATE INDEX IF NOT EXISTS members_email ON members(email)');
+        number_existing_members($pdo);
+        setting_set('schema', '3', $pdo);
+        $pdo->commit();
     }
 }
 
@@ -359,3 +372,4 @@ require __DIR__ . '/store.php';
 require __DIR__ . '/auth.php';
 require __DIR__ . '/securite.php';
 require __DIR__ . '/reglages.php';
+require __DIR__ . '/adhesion.php';

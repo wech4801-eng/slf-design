@@ -3,7 +3,8 @@
  * ASLF — Réglages du site modifiables depuis l'espace de gestion :
  *   - alerte e-mail à chaque message du formulaire de contact ;
  *   - liens HelloAsso (adhésion et don en ligne) ;
- *   - bulletin d'adhésion PDF (envoyé comme document joint).
+ *   - bulletin d'adhésion PDF (envoyé comme document joint) ;
+ *   - adhésion en ligne, RIB de l'association et numéros d'adhérent (voir adhesion.php).
  * Tant qu'un lien ou le bulletin n'est pas renseigné, rien n'apparaît sur le site.
  */
 declare(strict_types=1);
@@ -19,7 +20,7 @@ function site_settings(): array
         'helloassoAdhesion' => setting_get('helloasso_adhesion', ''),
         'helloassoDon' => setting_get('helloasso_don', ''),
         'bulletin' => $bulletin !== '' ? get_document($bulletin) : null,
-    ];
+    ] + adhesion_settings();
 }
 
 function clean_helloasso(mixed $url): string
@@ -50,6 +51,8 @@ function save_site_settings(array $in): array
         }
         setting_set('bulletin_url', $url);
     }
+    // Adhésion en ligne, RIB de l'association, numéros d'adhérent (voir adhesion.php)
+    save_adhesion_settings($in);
     return site_settings();
 }
 
@@ -59,23 +62,34 @@ function bulletin_in_use(string $url): bool
     return $url !== '' && setting_get('bulletin_url', '') === $url;
 }
 
-function send_alert(string $subject, string $body, string $replyTo = ''): bool
+/** Envoi d'un e-mail texte (alertes au bureau, confirmations et rappels aux adhérents). */
+function send_mail(string $to, string $subject, string $body, string $replyTo = '', string $fromName = 'Site ASLF'): bool
 {
-    if (setting_get('alerte_active', '1') !== '1') return false;
-    $to = (string) setting_get('alerte_email', DEFAULT_ALERT_EMAIL);
     if ($to === '' || !preg_match(EMAIL_RE, $to)) return false;
     $host = preg_replace('/^www\./', '', (string) parse_url(site_url(), PHP_URL_HOST)) ?: 'localhost';
+    $name = preg_match('/^[\x20-\x7E]+$/', $fromName) ? '"' . addcslashes($fromName, '"\\') . '"' : '=?UTF-8?B?' . base64_encode($fromName) . '?=';
     $headers = [
-        'From' => "Site ASLF <no-reply@$host>",
+        'From' => "$name <no-reply@$host>",
         'MIME-Version' => '1.0',
         'Content-Type' => 'text/plain; charset=UTF-8',
         'Content-Transfer-Encoding' => '8bit',
     ];
     // Adresse déjà validée (aucun espace ni retour à la ligne possible)
     if ($replyTo !== '' && preg_match(EMAIL_RE, $replyTo)) $headers['Reply-To'] = $replyTo;
-    $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
-    if (!$ok) log_error('alerte e-mail : envoi impossible vers ' . $to);
+    $ok = false;
+    try {
+        $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
+    } catch (Throwable) {
+        // Serveur sans envoi d'e-mails : l'inscription ou le message restent enregistrés
+    }
+    if (!$ok) log_error('e-mail : envoi impossible vers ' . $to);
     return (bool) $ok;
+}
+
+function send_alert(string $subject, string $body, string $replyTo = ''): bool
+{
+    if (setting_get('alerte_active', '1') !== '1') return false;
+    return send_mail((string) setting_get('alerte_email', DEFAULT_ALERT_EMAIL), $subject, $body, $replyTo);
 }
 
 /** Alerte e-mail à chaque nouveau message du formulaire de contact. */
@@ -103,17 +117,19 @@ function bulletin_parts(): array
 {
     $doc = site_settings()['bulletin'];
     $icon = '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>';
+    // Adhésion en ligne ouverte : c'est le bouton principal, le bulletin papier reste proposé à côté
+    $online = adhesion_open() ? '<a href="#adherer-en-ligne" class="btn-download btn-en-ligne">Adhérer en ligne</a> ' : '';
     if ($doc) {
         return [
-            '<a href="' . esc_html($doc['url']) . '" class="btn-download" target="_blank" rel="noopener">' . $icon . ' Télécharger le bulletin d’adhésion (PDF)</a>',
+            $online . '<a href="' . esc_html($doc['url']) . '" class="btn-download" target="_blank" rel="noopener">' . $icon . ' Télécharger le bulletin d’adhésion (PDF)</a>',
             "<h3>Téléchargez le bulletin</h3>
             <p>Cliquez sur le bouton ci-dessus pour ouvrir le bulletin d’adhésion (PDF, une page), puis imprimez-le.</p>",
         ];
     }
     return [
-        '<a href="contact.html" class="btn-download">Nous écrire pour adhérer</a>',
+        $online . '<a href="contact.html" class="btn-download">Nous écrire pour adhérer</a>',
         "<h3>Contactez-nous</h3>
-            <p>Écrivez-nous grâce au <a href=\"contact.html\" style=\"color:var(--green);font-weight:600\">formulaire de contact</a> en choisissant le sujet « Adhésion » : nous vous envoyons le bulletin d’adhésion.</p>",
+            <p>Écrivez-nous grâce au <a href=\"contact.html\" style=\"color:var(--green-dark);font-weight:600\">formulaire de contact</a> en choisissant le sujet « Adhésion » : nous vous envoyons le bulletin d’adhésion.</p>",
     ];
 }
 

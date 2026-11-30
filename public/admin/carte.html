@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Carte d’adhérent · Espace de gestion ASLF</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="admin.css?v=1">
+  <style>
+    /* Carte au format réel d'une carte bancaire (85,6 × 54 mm), recto et verso côte à côte :
+       on découpe le contour, on plie au milieu, on colle ou on plastifie. */
+    .planche { --u: min(1.25mm, calc((100vw - 48px) / 171.2)); display: grid; justify-content: center; gap: calc(8 * var(--u)); padding: 4px 0 24px; }
+    .pliable { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: calc(171.2 * var(--u)); height: calc(54 * var(--u));
+      background: #fff; outline: .3mm solid #b9c2bc; box-shadow: var(--shadow-float); break-inside: avoid; page-break-inside: avoid; }
+    .pliable::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: .3mm dashed #8d9790; }
+    .face { position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0;
+      padding: calc(3.6 * var(--u)) calc(4 * var(--u)) calc(3.4 * var(--u)); color: #1b2420; font-family: var(--font); }
+    .drapeau { position: absolute; left: 0; right: 0; top: 0; height: calc(1.6 * var(--u)); display: flex; }
+    .drapeau span { flex: 1; } .drapeau span:nth-child(1) { background: #00843d; } .drapeau span:nth-child(2) { background: #fff; } .drapeau span:nth-child(3) { background: #ce1126; }
+    .drapeau.bas { top: auto; bottom: 0; }
+    .recto { background: linear-gradient(155deg, #fff 58%, #e2f0e7); }
+    .entete { display: flex; align-items: center; gap: calc(2.4 * var(--u)); }
+    .entete img { height: calc(11 * var(--u)); width: auto; flex: none; }
+    .entete strong { display: block; font-size: calc(2.3 * var(--u)); line-height: 1.25; letter-spacing: .04em; text-transform: uppercase; color: #00602c; }
+    .entete span { display: block; margin-top: calc(.5 * var(--u)); font: 700 calc(4.2 * var(--u))/1.1 var(--display); }
+    .titulaire { margin-top: auto; font-size: calc(4.4 * var(--u)); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .numero { margin-top: calc(.8 * var(--u)); font: 700 calc(3.3 * var(--u))/1.2 ui-monospace, Menlo, Consolas, monospace; color: #00602c; }
+    .infos { display: flex; gap: calc(5 * var(--u)); margin-top: calc(2 * var(--u)); }
+    .infos small { display: block; font-size: calc(1.9 * var(--u)); letter-spacing: .05em; text-transform: uppercase; color: #4a544f; }
+    .infos b { font-size: calc(3 * var(--u)); }
+    .verso { justify-content: space-between; padding-bottom: calc(4.4 * var(--u)); }
+    .verso .texte { margin-top: calc(1 * var(--u)); font-size: calc(2.6 * var(--u)); line-height: 1.45; }
+    .signature { display: flex; align-items: flex-end; gap: calc(2 * var(--u)); font-size: calc(2.4 * var(--u)); color: #4a544f; }
+    .signature i { flex: 1; height: calc(7 * var(--u)); border-bottom: .25mm solid #636b66; }
+    .coord { font-size: calc(2.2 * var(--u)); line-height: 1.4; color: #4a544f; }
+    .actions-head { display: flex; gap: 10px; flex-wrap: wrap; }
+    @page { size: A4 portrait; margin: 12mm; }
+    @media print {
+      header.top, nav.tabbar, .toasts, .no-print { display: none !important; }
+      html, body { background: #fff !important; }
+      .page { padding: 0 !important; max-width: none !important; }
+      .planche { --u: 1mm; gap: 10mm; padding: 0; justify-content: start; }
+      .pliable { box-shadow: none; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body data-page="membres">
+  <main class="page">
+    <div class="page-head no-print">
+      <div>
+        <h1 id="titre">Carte d’adhérent</h1>
+        <p>Imprimez sur une feuille A4, à 100 % (taille réelle d’une carte bancaire). Découpez le contour, pliez au milieu sur les pointillés, puis collez ou plastifiez.</p>
+      </div>
+      <div class="actions-head">
+        <a class="btn btn-ghost" href="membres.html"><svg class="i" aria-hidden="true"><use href="icons.svg?v=1#arrow-left"></use></svg>Retour aux membres</a>
+        <button class="btn btn-primary btn-big" type="button" id="imprimer" disabled><svg class="i" aria-hidden="true"><use href="icons.svg?v=1#printer"></use></svg>Imprimer</button>
+      </div>
+    </div>
+    <div id="avis" class="no-print"></div>
+    <div class="planche" id="planche"></div>
+  </main>
+  <script src="admin.js?v=1"></script>
+  <script>
+    (function () {
+      const { api, esc, icon, $ } = window.ASLF;
+      const params = new URLSearchParams(location.search);
+      const id = params.get('id');
+      const tous = params.get('tous') === 'a-jour';
+      const year = (s) => ((/^(\d{4})/.exec(String(s || '')) || [])[1] || '');
+      // Année de la dernière cotisation réglée ; paiement par mois, ou fiche marquée « À jour » à la main : l'année en cours
+      const paidYear = (m) => (m.rythme === 'mensuel' ? 0 : (Array.isArray(m.cotisations) ? m.cotisations : [])
+        .filter((c) => c.statut === 'reçue').map((c) => Number(c.annee) || 0).sort((a, b) => a - b).pop())
+        || (m.cotisation === 'À jour' ? new Date().getFullYear() : 0);
+      const fullName = (m) => [m.prenom, (m.nom || '').toLocaleUpperCase('fr-FR')].filter(Boolean).join(' ');
+
+      function carte(m) {
+        const depuis = year(m.adhesion) || ((/^[A-Z]+-(\d{4})-/.exec(m.numero || '') || [])[1]) || year(m.inscritLe) || year(m.createdAt);
+        const annee = paidYear(m);
+        const qualite = m.statut && !['Membre', 'Ancien membre'].includes(m.statut) ? m.statut : '';
+        return `<div class="pliable">
+          <section class="face recto" aria-label="Recto de la carte de ${esc(fullName(m))}">
+            <div class="drapeau" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="entete"><img src="../images/logo-aslf.png" alt="" width="403" height="263">
+              <div><strong>Association Somalilandaise de France</strong><span>Carte d’adhérent</span></div></div>
+            <div class="titulaire">${esc(fullName(m))}</div>
+            <div class="numero">N° ${esc(m.numero || '—')}</div>
+            <div class="infos">
+              <div><small>Membre depuis</small><b>${esc(depuis || '—')}</b></div>
+              <div><small>Cotisation</small><b>${annee ? esc(String(annee)) : '………'}</b></div>
+              ${qualite ? `<div><small>Qualité</small><b>${esc(qualite)}</b></div>` : ''}
+            </div>
+          </section>
+          <section class="face verso" aria-label="Verso">
+            <p class="texte">Cette carte est personnelle. Elle atteste que son titulaire est membre de l’Association Somalilandaise de France pour l’année de cotisation indiquée au recto.</p>
+            <div class="signature"><span>Le Président</span><i></i></div>
+            <p class="coord">ASLF · 21 Robert Desnos, 69120 Vaulx-en-Velin<br>somalilande.france@gmail.com · www.asso-slf.org</p>
+            <div class="drapeau bas" aria-hidden="true"><span></span><span></span><span></span></div>
+          </section>
+        </div>`;
+      }
+
+      function avis(text, type = 'info') {
+        $('#avis').innerHTML = `<div class="notice ${type === 'error' ? 'notice-error' : ''}">${icon(type === 'error' ? 'triangle-alert' : 'info')}<div>${text}</div></div>`;
+      }
+
+      async function load() {
+        let list = [];
+        try {
+          const all = await api('GET', '/api/admin/membres');
+          list = tous ? all.filter((m) => m.cotisation === 'À jour') : all.filter((m) => m.id === id);
+        } catch (e) { avis(esc(e.message), 'error'); return; }
+        if (!list.length) {
+          avis(tous ? 'Aucun membre n’a sa cotisation à jour pour l’instant.' : 'Ce membre est introuvable. Revenez à la liste des membres et cliquez sur « Carte ».', 'error');
+          return;
+        }
+        $('#titre').textContent = tous ? `Cartes des membres à jour (${list.length})` : `Carte d’adhérent : ${[list[0].prenom, list[0].nom].filter(Boolean).join(' ')}`;
+        document.title = $('#titre').textContent + ' · Espace de gestion ASLF';
+        const sans = list.filter((m) => !paidYear(m));
+        if (sans.length) {
+          avis(sans.length === 1 && !tous
+            ? 'Aucune cotisation n’est enregistrée pour ce membre : l’année est laissée en blanc sur la carte, à remplir à la main (ou enregistrez d’abord son paiement).'
+            : `${sans.length} carte${sans.length > 1 ? 's' : ''} sans cotisation enregistrée : l’année est laissée en blanc, à remplir à la main.`);
+        }
+        $('#planche').innerHTML = list.map(carte).join('');
+        $('#imprimer').disabled = false;
+      }
+
+      $('#imprimer').addEventListener('click', () => window.print());
+      load();
+    })();
+  </script>
+</body>
+</html>

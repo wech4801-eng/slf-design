@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Espace presse · ASLF · Association Somalilandaise de France</title>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/fonts.css?v=1" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--green:#00843D;--green-dark:#006830;--green-light:#e8f5ee;--red:#CE1126;--white:#FFF;--gray-50:#f8f9fa;--gray-100:#f1f3f5;--gray-200:#e9ecef;--gray-400:#adb5bd;--gray-600:#6c757d;--gray-800:#343a40;--gray-900:#212529;--font-body:'Inter',sans-serif;--font-display:'Playfair Display',serif;--radius:12px;--shadow-sm:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 16px rgba(0,0,0,.10)}
+    html{scroll-behavior:smooth}body{font-family:var(--font-body);color:var(--gray-900);background:var(--gray-50);line-height:1.6}img{max-width:100%;display:block}a{text-decoration:none;color:inherit}
+    .flag-stripe{display:flex;height:4px;width:100%}.flag-stripe span{flex:1}.flag-stripe .s-green{background:var(--green)}.flag-stripe .s-white{background:var(--white);border-top:1px solid var(--gray-200);border-bottom:1px solid var(--gray-200)}.flag-stripe .s-red{background:var(--red)}
+    .site-header{position:sticky;top:0;z-index:100;background:var(--white);box-shadow:var(--shadow-sm)}
+    .header-inner{max-width:1200px;margin:0 auto;padding:0 16px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .logo{display:flex;align-items:center;gap:10px;flex-shrink:0}.logo-flag{width:36px;height:24px;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-sm)}.logo-flag span{flex:1}.logo-flag .g{background:var(--green)}.logo-flag .w{background:var(--white);border-top:1px solid #eee;border-bottom:1px solid #eee}.logo-flag .r{background:var(--red)}.logo-img{width:50px;height:50px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))}
+    .logo-text{display:flex;flex-direction:column;line-height:1.1}.logo-name{font-weight:800;font-size:18px;color:var(--green-dark);letter-spacing:-.5px}.logo-sub{font-size:10px;color:var(--gray-600);text-transform:uppercase;letter-spacing:1px}
+    .nav-desktop{display:none;gap:2px;align-items:center}.nav-desktop a{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:500;color:var(--gray-800);transition:background .15s,color .15s;white-space:nowrap}.nav-desktop a:hover,.nav-desktop a.active{background:var(--green-light);color:var(--green-dark)}
+    .nav-item-drop{position:relative}.nav-item-drop>.nav-drop-trigger{display:flex;align-items:center;gap:3px;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:500;color:var(--gray-800);cursor:pointer;transition:background .15s,color .15s;white-space:nowrap;user-select:none}.nav-item-drop>.nav-drop-trigger:hover,.nav-item-drop>.nav-drop-trigger.active{background:var(--green-light);color:var(--green-dark)}.nav-item-drop>.nav-drop-trigger svg{width:12px;height:12px;transition:transform .2s}.nav-item-drop:hover>.nav-drop-trigger svg{transform:rotate(180deg)}
+    .nav-dropdown{visibility:hidden;opacity:0;pointer-events:none;transform:translateY(-4px);position:absolute;top:calc(100% + 6px);left:0;background:var(--white);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;min-width:200px;z-index:200;border:1px solid var(--gray-100);transition:visibility 0s linear 250ms,opacity .15s ease 100ms,transform .15s ease 100ms}.nav-dropdown::before{content:'';position:absolute;top:-10px;left:0;right:0;height:10px}.nav-item-drop:hover .nav-dropdown{visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0);transition:visibility 0s linear 0ms,opacity .15s ease 0ms,transform .15s ease 0ms}.nav-dropdown a{display:block;padding:8px 12px;border-radius:6px;font-size:13px;color:var(--gray-800);font-weight:500;transition:background .12s;white-space:nowrap}.nav-dropdown a:hover,.nav-dropdown a.active{background:var(--green-light);color:var(--green-dark)}.nav-dropdown .drop-sep{height:1px;background:var(--gray-100);margin:4px 0}
+    .header-actions{display:flex;align-items:center;gap:8px}.btn-admin{display:flex;align-items:center;gap:6px;padding:7px 14px;background:var(--green);color:var(--white);border-radius:8px;font-size:13px;font-weight:600;transition:background .15s,transform .1s;white-space:nowrap}.btn-admin:hover{background:var(--green-dark);transform:translateY(-1px)}.btn-admin svg{width:14px;height:14px}
+    .hamburger{display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:4px;border:none;background:none}.hamburger span{display:block;width:22px;height:2px;background:var(--gray-800);border-radius:2px}
+    .mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:99}.mobile-menu.open{display:block}.mobile-menu-inner{background:var(--white);padding:16px;display:flex;flex-direction:column;gap:4px}.mobile-menu-inner a{padding:12px 16px;border-radius:8px;font-weight:500;font-size:15px;color:var(--gray-800);border-bottom:1px solid var(--gray-100);transition:background .15s}.mobile-menu-inner a:hover{background:var(--green-light);color:var(--green-dark)}
+    .breadcrumb{max-width:1200px;margin:20px auto 0;padding:0 16px;font-size:13px;color:var(--gray-600);display:flex;align-items:center;gap:6px}.breadcrumb a{color:var(--green)}
+    .page-content{max-width:900px;margin:32px auto 0;padding:0 16px 48px}
+    .page-title{font-family:var(--font-display);font-size:clamp(28px,5vw,40px);color:var(--green-dark);margin-bottom:8px}
+    .page-divider{height:3px;width:60px;background:var(--green);border-radius:2px;margin-bottom:32px}
+    .content-card{background:var(--white);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow-sm);margin-bottom:24px}
+    .content-card p{font-size:15px;color:var(--gray-800);line-height:1.8;margin-bottom:16px}
+    .action-list{list-style:none;margin:16px 0;display:flex;flex-direction:column;gap:10px}
+    .action-item{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;background:var(--green-light);border-radius:8px;font-size:15px;color:var(--gray-800)}
+    .action-item::before{content:"✓";color:var(--green);font-weight:800;flex-shrink:0;margin-top:1px}
+    .project-box{background:linear-gradient(135deg,var(--green-dark),#004d2a);border-radius:var(--radius);padding:28px 32px;color:var(--white);margin-top:24px}
+    .project-box h3{font-family:var(--font-display);font-size:20px;margin-bottom:12px}
+    .project-box p{font-size:15px;opacity:.9;line-height:1.7}
+    footer{margin-top:48px;background:var(--gray-900);color:rgba(255,255,255,.75)}
+    .footer-top{max-width:1200px;margin:0 auto;padding:40px 16px 24px;display:grid;grid-template-columns:1fr;gap:32px}
+    .footer-brand .logo-name{color:var(--white)}.footer-brand p{font-size:13px;margin-top:12px;line-height:1.7}
+    .footer-col h4{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--white);margin-bottom:12px}
+    .footer-col ul{list-style:none;display:flex;flex-direction:column;gap:8px}.footer-col ul li a{font-size:13px;color:rgba(255,255,255,.65);transition:color .15s}.footer-col ul li a:hover{color:var(--white)}
+    .footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding:16px;text-align:center;font-size:12px;color:rgba(255,255,255,.4)}
+    @media(min-width:768px){.header-inner{height:68px}.nav-desktop{display:flex}.hamburger{display:none}.footer-top{grid-template-columns:2fr 1fr 1fr}}
+    @media(min-width:1024px){.flag-stripe{height:5px}}
+  </style>
+
+  <meta name="description" content="Espace presse de l’Association Somalilandaise de France : l’ASLF en bref, chiffres clés, actions, le Somaliland en quelques dates, dossier de presse et contact." />
+  <meta name="author" content="Association Somalilandaise de France" />
+  <link rel="canonical" href="https://www.asso-slf.org/presse.html" />
+  <link rel="icon" type="image/png" sizes="192x192" href="images/drapeau-somaliland-192.png?v=1" />
+  <link rel="apple-touch-icon" href="images/drapeau-somaliland-180.png?v=1" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.asso-slf.org/presse.html" />
+  <meta property="og:title" content="Espace presse · ASLF" />
+  <meta property="og:description" content="Espace presse de l’Association Somalilandaise de France : l’ASLF en bref, chiffres clés, actions, le Somaliland en quelques dates, dossier de presse et contact." />
+  <meta property="og:image" content="https://www.asso-slf.org/images/partage-aslf.jpg" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="ASLF · Association Somalilandaise de France" />
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Espace presse · ASLF" />
+  <meta name="twitter:description" content="Espace presse de l’Association Somalilandaise de France : l’ASLF en bref, chiffres clés, actions, le Somaliland en quelques dates, dossier de presse et contact." />
+  <meta name="twitter:image" content="https://www.asso-slf.org/images/partage-aslf.jpg" />
+  <meta name="theme-color" content="#00843D" />
+<style>/* aslf-mobile-fix v1 */
+@media (max-width: 639px){
+  .header-inner{padding:0 12px !important;gap:8px !important;height:56px !important}
+  .logo{min-width:0;flex-shrink:1 !important}
+  .logo-img{width:38px !important;height:38px !important}
+  .logo-sub{display:none !important}
+  .logo-name{font-size:17px !important}
+  .header-actions{flex-shrink:0;gap:6px !important}
+  .btn-admin{padding:6px 10px !important}
+  .hamburger{padding:6px !important}
+  .mobile-menu{top:56px !important}
+  .mobile-menu-inner{max-height:calc(100vh - 56px);overflow-y:auto}
+  .breadcrumb{margin-top:14px !important}
+  .page-content{margin-top:18px !important;padding:0 12px 32px !important}
+  /* Sidebars admin : empêcher overflow horizontal */
+  .sidebar,.admin-sidebar{width:100% !important;position:relative !important;height:auto !important}
+}
+@media (max-width: 767px) and (min-width: 640px){
+  .logo-sub{font-size:9px !important}
+}
+</style>
+  <script src="assets/site.js?v=1" defer></script>
+  <link rel="stylesheet" href="assets/commun.css?v=2" />
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+  <div class="flag-stripe"><span class="s-green"></span><span class="s-white"></span><span class="s-red"></span></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./" class="logo"><img decoding="async" class="logo-img" src="images/logo-aslf-128.webp?v=3" alt="" width="44" height="44" /><div class="logo-text"><span class="logo-name">ASLF</span><span class="logo-sub">Association Somalilandaise de France</span></div></a>
+      <nav class="nav-desktop" aria-label="Menu principal"><a href="./">Accueil</a><div class="nav-item-drop"><a class="nav-drop-trigger" href="news.html">Actualités <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></a><div class="nav-dropdown"><a href="news.html">Toutes les actualités</a><a href="diplomatie.html">Diplomatie</a></div></div><div class="nav-item-drop"><a class="nav-drop-trigger" href="connaitre-somaliland.html">Le Somaliland <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></a><div class="nav-dropdown"><a href="connaitre-somaliland.html">Connaître le Somaliland</a><a href="connaitre-somaliland.html#livre">Le livre à télécharger</a><a href="liens-utiles.html">Liens utiles</a></div></div><div class="nav-item-drop"><a class="nav-drop-trigger active" href="association.html">L’association <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></a><div class="nav-dropdown"><a href="association.html">L’association</a><a href="actions-realisees.html">Actions réalisées</a><a href="presse.html" class="active" aria-current="page">Espace presse</a></div></div><div class="nav-item-drop"><a class="nav-drop-trigger" href="medias.html">Médias <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></a><div class="nav-dropdown"><a href="en-images.html">En images</a><a href="videos.html">Vidéos</a></div></div><a href="contact.html">Contact</a></nav>
+      <div class="header-actions"><a href="admin/" class="btn-gestion" rel="nofollow" aria-label="Espace de gestion" title="Espace de gestion"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></a><a href="bulletin-adhesion.html" class="btn-adherer"><span class="adh-long">Adhérer / Faire un don</span><span class="adh-court">Adhérer</span></a><button class="hamburger" type="button" onclick="toggleMenu()" aria-label="Ouvrir le menu" aria-controls="mobileMenu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+    </div>
+  </header>
+  <div class="mobile-menu" id="mobileMenu" onclick="closeMenu(event)">
+    <nav class="mobile-menu-inner" aria-label="Menu"><a href="./">Accueil</a><a href="news.html">Actualités</a><a href="connaitre-somaliland.html">Le Somaliland</a><a href="association.html" aria-current="page">L’association</a><a href="medias.html">Médias</a><a href="contact.html">Contact</a><a href="bulletin-adhesion.html" class="mobile-adherer">Adhérer / Faire un don</a></nav>
+  </div>
+
+  <main id="contenu">
+
+  <div class="breadcrumb"><a href="index.html">Accueil</a><span>›</span><a href="association.html">L’association</a><span>›</span><span>Espace presse</span></div>
+
+  <div class="page-content">
+    <h1 class="page-title">Espace presse</h1>
+    <div class="page-divider"></div>
+
+    <p class="page-intro">Journalistes, élus, partenaires : voici l’essentiel sur l’Association Somalilandaise de France, ses actions et le Somaliland. Pour une interview, un reportage ou des photos, écrivez-nous.</p>
+
+    <section class="fiche" aria-labelledby="h-bref">
+      <h2 id="h-bref">L’ASLF en bref</h2>
+      <dl>
+        <dt>Nom</dt><dd>Association Somalilandaise de France (ASLF)</dd>
+        <dt>Statut</dt><dd>Association loi 1901, créée en 2004</dd>
+        <dt>Basée à</dt><dd>Vaulx-en-Velin (Métropole de Lyon) · 21 Robert Desnos, 69120 Vaulx-en-Velin</dd>
+        <dt>Président</dt><dd>M. Omar Egal</dd>
+        <dt>Missions</dt><dd>L’entraide entre ses membres, l’amitié entre les peuples français et somalilandais, la langue française au Somaliland et la reconnaissance du Somaliland.</dd>
+        <dt>Réseau</dt><dd>Des associations partenaires en Île-de-France, en Franche-Comté, en Bourgogne et en Occitanie</dd>
+        <dt>Soutiens</dt><dd>La Ville de Vaulx-en-Velin, depuis 2019</dd>
+        <dt>Contact presse</dt><dd><a href="mailto:somalilande.france@gmail.com" style="color:var(--green-dark);font-weight:600">somalilande.france@gmail.com</a> · <a href="contact.html?sujet=presse" style="color:var(--green-dark);font-weight:600">formulaire de contact</a></dd>
+      </dl>
+    </section>
+
+    <section class="fiche" aria-labelledby="h-actions">
+      <h2 id="h-actions">Nos derniers temps forts</h2>
+      <dl>
+        <dt>Janvier 2026</dt><dd>Rencontre de la communauté somalilandaise de France pour célébrer la reconnaissance du Somaliland par Israël (26 décembre 2025).</dd>
+        <dt>Octobre 2025</dt><dd>Projet « Découvrir l’art, du sacré au profane » (festival Arta Sacra), retenu par la Ville de Vaulx-en-Velin dans son plan de lutte contre le racisme, l’antisémitisme et les discriminations.</dd>
+        <dt>26 juin 2025</dt><dd>Rassemblement devant le Palais des Nations, à Genève, pour le 65<sup>e</sup> anniversaire de l’indépendance du Somaliland.</dd>
+        <dt>8 juin 2025</dt><dd>Gala culturel somalilandais à la Maison des Fêtes et des Familles de Vaulx-en-Velin, avec le soutien de la Ville.</dd>
+        <dt>31 mai 2025</dt><dd>Tournoi de football de la Fête nationale du Somaliland à Besançon, avec notre association partenaire de Franche-Comté.</dd>
+        <dt>Solidarité</dt><dd>Plus de 20 tonnes de matériel hospitalier expédiées au Somaliland ; projet d’école francophone à Hargeisa.</dd>
+      </dl>
+      <p class="liens-pilule" style="margin-top:16px"><a href="actions-realisees.html">Toutes nos actions</a><a href="en-images.html">Photos et films</a></p>
+    </section>
+
+    <section class="fiche" aria-labelledby="h-pays">
+      <h2 id="h-pays">Le Somaliland en quelques repères</h2>
+      <dl>
+        <dt>26 juin 1960</dt><dd>Indépendance du Somaliland</dd>
+        <dt>18 mai 1991</dt><dd>Restauration de l’indépendance, aujourd’hui fête nationale</dd>
+        <dt>Capitale</dt><dd>Hargeisa</dd>
+        <dt>Population</dt><dd>6,2 millions d’habitants (estimation 2024) sur 176 120 km²</dd>
+        <dt>Élections</dt><dd>Quatre présidents élus au suffrage universel (2003, 2010, 2017, 2024)</dd>
+        <dt>Reconnaissance</dt><dd>Reconnu par Israël le 26 décembre 2025, après 35 ans de quête de reconnaissance</dd>
+      </dl>
+      <p class="liens-pilule" style="margin-top:16px"><a href="connaitre-somaliland.html">Connaître le Somaliland</a></p>
+    </section>
+
+    <section class="fiche" aria-labelledby="h-docs">
+      <h2 id="h-docs">Documents à télécharger</h2>
+      <ul class="telechargements">
+        <li><a href="documents/ASLF-dossier-de-presse.pdf" download><span class="format">PDF</span><span>Dossier de presse de l’ASLF<small>Une page : l’association, ses actions, ses chiffres et son contact</small></span></a></li>
+        <li><a href="images/logo-aslf.png" download="logo-ASLF.png"><span class="format">PNG</span><span>Logo de l’ASLF<small>Fond transparent, 403 × 263 pixels</small></span></a></li>
+        <li><a href="en-images.html"><span class="format">Photos</span><span>Photos et films de nos événements<small>Album par album, sur la page En images</small></span></a></li>
+      </ul>
+      <p class="note-discrete" style="margin-top:14px">Pour reprendre une photo, écrivez-nous d’abord : nous vous envoyons le fichier en haute définition et vérifions l’accord des personnes photographiées. Crédit à indiquer : © ASLF.</p>
+    </section>
+
+    <section class="fiche" aria-labelledby="h-rdv">
+      <h2 id="h-rdv">Prochains rendez-vous</h2>
+      <p>Chaque année, l’association célèbre les deux grandes dates du Somaliland. Ses événements sont annoncés dans les <a href="news.html" style="color:var(--green-dark);font-weight:600">Actualités</a>.</p>
+      <!--RDV-->
+    </section>
+
+    <section class="agir" aria-labelledby="h-contact">
+      <h2 id="h-contact">Une interview, un reportage ?</h2>
+      <p>L’association vous met en relation avec son président ou un membre du bureau. Dites-nous votre sujet et votre délai.</p>
+      <div class="agir-boutons">
+        <a class="principal" href="mailto:somalilande.france@gmail.com">somalilande.france@gmail.com</a>
+        <a class="secondaire" href="contact.html?sujet=presse">Formulaire de contact</a>
+      </div>
+    </section>
+  </div>
+
+  </main>
+
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand"><div class="logo"><img decoding="async" class="logo-img" src="images/logo-aslf-128.webp?v=3" alt="" width="44" height="44" /><div class="logo-text"><span class="logo-name">ASLF</span><span class="logo-sub" style="color:rgba(255,255,255,.6)">Association Somalilandaise de France</span></div></div><p>Organisation militante et à vocation humaine, œuvrant pour la reconnaissance du Somaliland et l'amitié franco-somalilandaise depuis plus de 20 ans.</p></div>
+      <div class="footer-col"><h4>Navigation</h4><ul><li><a href="./">Accueil</a></li><li><a href="news.html">Actualités</a></li><li><a href="connaitre-somaliland.html">Le Somaliland</a></li><li><a href="association.html">L’association</a></li><li><a href="medias.html">Médias</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div class="footer-col"><h4>Aller plus loin</h4><ul><li><a href="actions-realisees.html">Actions réalisées</a></li><li><a href="diplomatie.html">Diplomatie</a></li><li><a href="liens-utiles.html">Liens utiles</a></li><li><a href="bulletin-adhesion.html">Adhérer / Faire un don</a></li><li><a href="presse.html">Espace presse</a></li><li><a href="mentions-legales.html">Mentions légales et confidentialité</a></li><li><a href="admin/" rel="nofollow">Espace de gestion</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><div class="flag-stripe" style="margin-bottom:12px;height:3px;"></div>© 2026 Association Somalilandaise de France (ASLF) · Tous droits réservés<!--MAJ--></div>
+  </footer>
+</body>
+</html>

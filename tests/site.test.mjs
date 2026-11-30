@@ -398,3 +398,215 @@ test('comptes multiples et réglages d’adhésion', { skip: skip || (!PASSWORD 
   await req('POST', '/api/logout');
   cookie = '';
 });
+
+// IBAN d'essai : clé de contrôle exacte, mais banque inexistante (« 00000 ») : aucun virement possible
+function ibanEssai() {
+  const bban = '0000000000TESTAUTO00000';
+  const digits = (bban + 'FR00').replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  let r = 0;
+  for (let i = 0; i < digits.length; i += 7) r = Number(String(r) + digits.slice(i, i + 7)) % 97;
+  return 'FR' + String(98 - r).padStart(2, '0') + bban;
+}
+const jourFr = () => { const d = new Date(); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; };
+
+test('adhésion en ligne : numéro automatique, RIB, paiement, relevé bancaire', { skip: skip || (!PASSWORD && 'ASLF_MOT_DE_PASSE non défini') }, async () => {
+  cookie = '';
+  assert.equal((await req('POST', '/api/login', { body: { identifiant: LOGIN, password: PASSWORD } })).status, 200);
+  const before = (await req('GET', '/api/admin/reglages')).data;
+  const created = [];
+  try {
+    assert.equal((await req('PUT', '/api/admin/reglages', { body: { ribIban: 'FR76 1234 5678 9012 3456 7890 123' } })).status, 400, 'IBAN à la clé fausse refusé');
+    assert.equal((await req('PUT', '/api/admin/reglages', { body: { numeroPrefixe: 'aslf 2' } })).status, 400, 'début de numéro : lettres seulement');
+    if (!before.adhesionOuverte) {
+      // Adhésion fermée avant le test : RIB d'essai le temps du test, remis comme avant à la fin
+      const r = await req('PUT', '/api/admin/reglages', { body: { ribTitulaire: 'TEST AUTOMATIQUE NE PAS PAYER', ribIban: ibanEssai(), ribBic: 'ZZZZFRPPXXX', adhesionActive: true } });
+      assert.equal(r.status, 200, JSON.stringify(r.data));
+      assert.equal(r.data.adhesionOuverte, true);
+    }
+    const s = (await req('GET', '/api/admin/reglages')).data;
+    const page = (await req('GET', '/bulletin-adhesion.html')).data;
+    assert.match(page, /id="adhesion-form"/, 'formulaire affiché');
+    assert.match(page, /href="#adherer-en-ligne" class="btn-download btn-en-ligne"/, 'bouton « Adhérer en ligne »');
+    assert.match(page, /<script src="assets\/adhesion\.js\?v=\w+" defer>/);
+    assert.ok(!page.includes(s.ribIban) && !page.includes(s.ribIban.replace(/\s/g, '')), 'IBAN jamais écrit dans la page');
+    assert.match(page, new RegExp(`<div class="price">${s.cotisationMensuelle} <span>€ / mois`));
+    assert.match(page, new RegExp(`ou ${s.cotisationAnnuelle} € par an`));
+    assert.match(page, /name="rythme" value="mensuel" checked/, 'choix : par mois ou à l’année');
+    assert.match(page, /<h2[^>]*>Adhérer par courrier<\/h2>/);
+
+    const jeton = 'essai-' + Date.now().toString(36) + '-abcdefghij';
+    const base = { prenom: 'Test', nom: 'Adhésion automatique', email: 'adhesion@example.org', ville: 'Lyon', don: 5, consentement: true, jeton };
+    assert.equal((await req('POST', '/api/adhesion', { body: { ...base, consentement: false } })).status, 400, 'case à cocher obligatoire');
+    assert.equal((await req('POST', '/api/adhesion', { body: { ...base, email: 'pas-un-email' } })).status, 400);
+    assert.equal((await req('POST', '/api/adhesion', { body: base, headers: { 'X-Requested-With': '' } })).status, 403, 'protection CSRF');
+    const piege = await req('POST', '/api/adhesion', { body: { ...base, jeton: jeton + '-robot', site: 'http://spam.example' } });
+    assert.equal(piege.status, 200);
+    assert.equal(piege.data.numero, undefined, 'robot : aucune fiche');
+
+    const a = await req('POST', '/api/adhesion', { body: base });
+    assert.equal(a.status, 201, JSON.stringify(a.data));
+    assert.match(a.data.numero, new RegExp(`^${s.numeroPrefixe}-\\d{4}-\\d{4,}$`));
+    assert.equal(a.data.reference, a.data.numero, 'le numéro sert de référence de virement');
+    assert.equal(a.data.rythme, 'annuel');
+    assert.equal(a.data.total, s.cotisationAnnuelle + 5);
+    assert.equal(a.data.rib.iban, s.ribIban);
+    const again = await req('POST', '/api/adhesion', { body: base });
+    assert.equal(again.status, 200, 'formulaire renvoyé : même fiche');
+    assert.equal(again.data.numero, a.data.numero);
+    const b = await req('POST', '/api/adhesion', { body: { ...base, prenom: 'Second', jeton: jeton + '-2', don: '' } });
+    assert.equal(b.status, 201, JSON.stringify(b.data));
+    assert.notEqual(b.data.numero, a.data.numero);
+    let list = (await req('GET', '/api/admin/membres')).data;
+    const ma = list.find((m) => m.numero === a.data.numero);
+    const mb = list.find((m) => m.numero === b.data.numero);
+    created.push(ma.id, mb.id);
+    assert.equal(ma.cotisation, 'Paiement attendu');
+    assert.equal(ma.cotisations[0].statut, 'attendue');
+    assert.equal(ma.source, 'formulaire');
+    assert.ok((mb.doublon || []).includes(a.data.numero), 'même e-mail : signalé au bureau');
+
+    // Cotisation par mois : premier virement d'un mois, puis virement permanent
+    const mo = await req('POST', '/api/adhesion', { body: { ...base, prenom: 'Mensuel', email: 'adhesion-mois@example.org', jeton: jeton + '-mois', rythme: 'mensuel', don: '' } });
+    assert.equal(mo.status, 201, JSON.stringify(mo.data));
+    assert.equal(mo.data.rythme, 'mensuel');
+    assert.equal(mo.data.total, s.cotisationMensuelle, 'premier virement : un mois');
+    assert.equal(mo.data.annuel, s.cotisationAnnuelle);
+    const mm = (await req('GET', '/api/admin/membres')).data.find((m) => m.numero === mo.data.numero);
+    created.push(mm.id);
+    assert.equal(mm.rythme, 'mensuel');
+
+    // Relevé bancaire (format Crédit Agricole) : reconnu par le numéro, enregistré une seule fois
+    const csv = ['Compte de dépôt;Association;', '', 'Date;Libellé;Débit euros;Crédit euros;',
+      `${jourFr()};"VIR SEPA RECU /DE TEST ADHESION /MOTIF ${a.data.numero.replace(/-/g, ' ')}";;${a.data.total},00;`,
+      `${jourFr()};PRLV SEPA EDF;45,10;;`, `${jourFr()};VIR INCONNU XYZ;;20,00;`,
+      `${jourFr()};"VIR PERMANENT /MOTIF ${mo.data.numero}";;${s.cotisationMensuelle},00;`].join('\r\n');
+    const prev = await req('POST', '/api/admin/rapprochement', { body: { csv } });
+    assert.equal(prev.status, 200, JSON.stringify(prev.data));
+    assert.equal(prev.data.credits, 3, 'seuls les virements reçus');
+    const monthLine = prev.data.lignes.find((l) => l.membre && l.membre.numero === mo.data.numero);
+    assert.equal(monthLine.etat, 'ok', 'mensualité reconnue');
+    const line = prev.data.lignes.find((l) => l.membre && l.membre.numero === a.data.numero);
+    assert.equal(line.etat, 'ok', JSON.stringify(line));
+    assert.equal(prev.data.lignes.find((l) => /INCONNU/.test(l.libelle)).etat, 'inconnu');
+    const ap = await req('POST', '/api/admin/rapprochement', { body: { csv, appliquer: true, lignes: [line.empreinte, monthLine.empreinte] } });
+    assert.equal(ap.data.enregistres, 2);
+    const monthPaid = (await req('GET', '/api/admin/membres')).data.find((m) => m.id === mm.id);
+    assert.equal(monthPaid.cotisation, 'À jour', 'premier mois réglé');
+    assert.equal(monthPaid.cotisations[0].statut, 'en cours');
+    const re = await req('POST', '/api/admin/rapprochement', { body: { csv } });
+    assert.equal(re.data.lignes.find((l) => l.empreinte === line.empreinte).etat, 'deja', 'jamais enregistré deux fois');
+    list = (await req('GET', '/api/admin/membres')).data;
+    const paid = list.find((m) => m.id === ma.id);
+    assert.equal(paid.cotisation, 'À jour');
+    assert.equal(paid.cotisations[0].mode, 'virement');
+
+    // Annulation, puis paiement saisi à la main
+    const year = paid.cotisations[0].annee;
+    const undo = await req('DELETE', `/api/admin/membres/${ma.id}/cotisations/${year}`);
+    assert.equal(undo.status, 200, JSON.stringify(undo.data));
+    assert.equal(undo.data.cotisation, 'Paiement attendu');
+    const pay = await req('POST', `/api/admin/membres/${ma.id}/paiement`, { body: { annee: year, date: '2026-11-28', mode: 'chèque', don: 5 } });
+    assert.equal(pay.status, 200, JSON.stringify(pay.data));
+    assert.equal(pay.data.cotisation, 'À jour');
+    assert.equal((await req('POST', `/api/admin/membres/${ma.id}/paiement`, { body: { annee: year } })).status, 409, 'cotisation déjà payée');
+
+    // Fiche modifiée : le numéro et l'historique ne bougent pas
+    const edit = await req('PUT', `/api/admin/membres/${ma.id}`, { body: { ...pay.data, ville: 'Vaulx-en-Velin', numero: 'AUTRE-1', cotisations: [] } });
+    assert.equal(edit.data.numero, a.data.numero);
+    assert.equal(edit.data.cotisations.length, 1);
+    assert.equal(edit.data.ville, 'Vaulx-en-Velin');
+
+    // Inscrit deux fois : les fiches sont réunies sous le plus ancien numéro
+    const merged = await req('POST', `/api/admin/membres/${mb.id}/fusionner`, { body: { avec: ma.id } });
+    assert.equal(merged.status, 200, JSON.stringify(merged.data));
+    assert.equal(merged.data.numero, a.data.numero);
+    created.splice(created.indexOf(mb.id), 1);
+    assert.ok(!(await req('GET', '/api/admin/membres')).data.some((m) => m.id === mb.id));
+
+    // Membre ajouté à la main par le bureau : numéro automatique lui aussi
+    const manual = await req('POST', '/api/admin/membres', { body: { prenom: 'Test', nom: 'Saisie manuelle', cotisation: 'À jour' } });
+    assert.equal(manual.status, 201);
+    created.push(manual.data.id);
+    assert.match(manual.data.numero, /^[A-Z]{2,8}-\d{4}-\d{4,}$/);
+  } finally {
+    for (const id of created) await req('DELETE', `/api/admin/membres/${id}`);
+    await req('PUT', '/api/admin/reglages', { body: { adhesionActive: false, ribTitulaire: before.ribTitulaire || '', ribIban: before.ribIban || '', ribBic: before.ribBic || '' } });
+    if (before.adhesionActive) await req('PUT', '/api/admin/reglages', { body: { adhesionActive: true } });
+    await req('POST', '/api/logout');
+    cookie = '';
+  }
+  if (!before.adhesionOuverte) assert.ok(!/id="adhesion-form"/.test((await req('GET', '/bulletin-adhesion.html')).data), 'formulaire retiré après le test');
+});
+
+test('mettre en avant l’association : actions, presse, pied de page, plan du site', { skip }, async () => {
+  const actions = (await req('GET', '/actions-realisees.html')).data;
+  assert.match(actions, /<ol class="frise">/, 'frise des actions');
+  for (const album of ['reconnaissance', 'geneve', 'tournoi', 'soiree', 'paris']) assert.ok(actions.includes(`en-images.html#album-${album}`), 'lien vers l’album ' + album);
+  assert.match(actions, /id="articles-rubrique"/, 'emplacement des articles de la rubrique');
+  assert.ok(!actions.includes('<!--COTISATION-->'), 'montant de la cotisation rempli');
+  assert.match(actions, /Adhérer : \d+ € par mois/);
+
+  const presse = await req('GET', '/presse.html');
+  assert.equal(presse.status, 200);
+  assert.match(presse.data, /<h1 class="page-title">Espace presse<\/h1>/);
+  assert.match(presse.data, /somalilande\.france@gmail\.com/);
+  assert.match(presse.data, /<ul class="rdv-list"/, 'prochains rendez-vous calculés');
+  assert.match(presse.data, /<link rel="canonical" href="[^"]*\/presse\.html"/);
+  const kit = await fetch(BASE + '/documents/ASLF-dossier-de-presse.pdf');
+  assert.equal(kit.status, 200, 'dossier de presse en ligne');
+  assert.match(kit.headers.get('content-type') || '', /pdf/);
+
+  const asso = (await req('GET', '/association.html')).data;
+  assert.match(asso, /id="association-francaise"/);
+  assert.match(asso, /id="reseau"[\s\S]*Île-de-France[\s\S]*Franche-Comté[\s\S]*Bourgogne[\s\S]*Occitanie/, 'réseau des associations partenaires');
+  assert.match(presse.data, /<dt>Réseau<\/dt>/);
+  assert.match(asso, /M\. Omar Egal/);
+  assert.ok(asso.includes('href="presse.html"'));
+  assert.ok((await req('GET', '/')).data.includes('href="actions-realisees.html" class="cta-ghost"'), 'bouton « Nos actions » en haut de l’accueil');
+
+  for (const p of ['/', '/news.html', '/diplomatie.html', '/actions-realisees.html', '/association.html', '/connaitre-somaliland.html', '/en-images.html', '/videos.html', '/medias.html', '/bulletin-adhesion.html', '/liens-utiles.html', '/contact.html', '/mentions-legales.html', '/presse.html']) {
+    const html = (await req('GET', p)).data;
+    assert.match(html, /<li><a href="presse\.html">Espace presse<\/a><\/li>/, p + ' : Espace presse dans le pied de page');
+    assert.match(html, /<div class="nav-dropdown"><a href="association\.html"[^>]*>L’association<\/a><a href="actions-realisees\.html"[^>]*>Actions réalisées<\/a><a href="presse\.html"/, p + ' : Espace presse dans le menu');
+  }
+  assert.match((await req('GET', '/sitemap.xml')).data, /\/presse\.html<\/loc>/);
+});
+
+test('date de l’événement d’un article et carte d’adhérent', { skip: skip || (!PASSWORD && 'ASLF_MOT_DE_PASSE non défini') }, async () => {
+  cookie = '';
+  const before = await req('GET', '/admin/carte.html?id=x');
+  assert.equal(before.status, 302, 'carte réservée à l’espace de gestion');
+  assert.match(before.headers.get('location') || '', /connexion\.html\?suite=carte\.html/);
+  assert.equal((await req('POST', '/api/login', { body: { identifiant: LOGIN, password: PASSWORD } })).status, 200);
+  const ids = [];
+  try {
+    const a = await req('POST', '/api/admin/articles', { body: { title: 'Test automatique : date d’événement', status: 'publié', section: 'actions-realisees', categoryKey: 'evenement', content: '<p>Test.</p>', eventDate: '2025-05-31' } });
+    assert.equal(a.status, 201, JSON.stringify(a.data));
+    ids.push(a.data.id);
+    assert.equal(a.data.eventDate, '2025-05-31');
+    assert.equal(a.data.date, '2025-05-31T12:00:00.000Z', 'la date affichée est celle de l’événement');
+    assert.ok(Date.now() - Date.parse(a.data.published) < 600000, 'la date de publication reste celle du jour');
+    const pub = (await req('GET', '/api/articles/' + a.data.slug)).data;
+    assert.equal((pub.article || pub).date, '2025-05-31T12:00:00.000Z');
+    const bad = await req('PUT', '/api/admin/articles/' + a.data.id, { body: { ...a.data, eventDate: '2025-02-30' } });
+    assert.equal(bad.status, 200, JSON.stringify(bad.data));
+    assert.equal(bad.data.eventDate, '', 'date impossible ignorée');
+    assert.notEqual(bad.data.date, '2025-05-31T12:00:00.000Z');
+
+    const m = await req('POST', '/api/admin/membres', { body: { prenom: 'Test', nom: 'Carte automatique', cotisation: 'À jour' } });
+    assert.equal(m.status, 201);
+    const page = await req('GET', '/admin/carte.html?id=' + m.data.id);
+    assert.equal(page.status, 200);
+    assert.match(page.data, /class="planche"/);
+    assert.match(page.data, /@page \{ size: A4 portrait/);
+    await req('DELETE', '/api/admin/membres/' + m.data.id);
+    assert.match((await req('GET', '/admin/membres.html')).data, /carte\.html\?tous=a-jour/);
+  } finally {
+    for (const id of ids) {
+      await req('DELETE', '/api/admin/articles/' + id);
+      await req('DELETE', '/api/admin/articles/' + id + '?definitif=1');
+    }
+    await req('POST', '/api/logout');
+    cookie = '';
+  }
+});

@@ -100,6 +100,7 @@ function render_page(string $src, string $page, bool $admin): array
         $html = $pos !== false ? substr_replace($html, $tag . "\n", $pos, 0) : $html . $tag;
     }
     $html = str_replace('<!--HELLOASSO-->', adhesion_block(), $html);
+    if (str_contains($html, '<!--ADHESION-') || str_contains($html, '<!--COTISATION')) $html = adhesion_placeholders($html);
     $html = str_replace('<!--RDV-->', rdv_block(), $html);
     if (str_contains($html, '<!--BULLETIN-')) {
         [$bouton, $etape] = bulletin_parts();
@@ -287,12 +288,13 @@ function sitemap(): string
     $pages = [''];
     foreach (SECTIONS as $s) $pages[] = $s['page'];
     $pages[] = 'mentions-legales.html';
+    $pages[] = 'presse.html';
     foreach (array_unique($pages) as $p) {
         if ($p === '' || is_file(PUBLIC_DIR . '/' . $p)) $urls[] = '  <url><loc>' . esc_html(absolute_url('/' . $p)) . '</loc></url>';
     }
     foreach (public_articles() as $a) {
         $urls[] = '  <url><loc>' . esc_html(absolute_url('/article.html?id=' . rawurlencode($a['slug'])))
-            . '</loc><lastmod>' . esc_html(substr((string) $a['date'], 0, 10)) . '</lastmod></url>';
+            . '</loc><lastmod>' . esc_html(substr((string) ($a['published'] ?? $a['date']), 0, 10)) . '</lastmod></url>';
     }
     return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
         . implode("\n", $urls) . "\n</urlset>\n";
@@ -328,7 +330,7 @@ function page_updated(string $page, ?array $pd): int
     $t = (int) @filemtime(PUBLIC_DIR . '/' . $page . '.html');
     $list = $pd['data']['articles'] ?? (isset($pd['data']['article']) && $pd['data']['article'] ? [$pd['data']['article']] : []);
     foreach ($list as $a) {
-        $t = max($t, ts($a['updatedAt'] ?? null), ts($a['date'] ?? null));
+        $t = max($t, ts($a['updatedAt'] ?? null), ts($a['published'] ?? $a['date'] ?? null));
     }
     return $t ?: time();
 }

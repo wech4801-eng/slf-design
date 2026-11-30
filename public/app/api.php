@@ -149,6 +149,21 @@ function handle_api(): never
         send_json(201, ['ok' => true]);
     }
 
+    // ── Adhésion en ligne (public) : numéro d'adhérent et coordonnées du virement ──
+    if ($p === '/api/adhesion' && $m === 'POST') {
+        check_same_origin();
+        $body = read_json(16 * 1024);
+        if (!empty($body['site'])) { record_probe(); send_json(200, ['ok' => true]); }
+        // Les responsables connectés (et les tests automatiques) ne sont pas limités
+        $admin = session_key() !== null;
+        if (!$admin && throttle_count('adhesion', 3600) >= 3) {
+            throw http_error(429, 'Plusieurs adhésions ont déjà été envoyées depuis cette connexion. Réessayez dans une heure, ou écrivez-nous.');
+        }
+        [$result, $created] = register_member($body);
+        if ($created && !$admin) throttle_hit('adhesion');
+        send_json($created ? 201 : 200, ['ok' => true] + $result);
+    }
+
     // ── Session ──
     if ($p === '/api/session' && $m === 'GET') send_json(200, ['connected' => session_key() !== null]);
 
@@ -225,6 +240,11 @@ function handle_api(): never
         if ($m === 'PUT') send_json(200, save_member(read_json(64 * 1024), $mm[1]));
         if ($m === 'DELETE') { delete_member($mm[1]); send_json(200, ['ok' => true]); }
     }
+    // Cotisations : paiement reçu, annulation, fiches en double, relevé bancaire
+    if (preg_match('~^/membres/([\w-]{1,60})/paiement$~', $ap, $mm) && $m === 'POST') send_json(200, record_payment($mm[1], read_json(4096)));
+    if (preg_match('~^/membres/([\w-]{1,60})/cotisations/(\d{4})$~', $ap, $mm) && $m === 'DELETE') send_json(200, cancel_payment($mm[1], (int) $mm[2]));
+    if (preg_match('~^/membres/([\w-]{1,60})/fusionner$~', $ap, $mm) && $m === 'POST') send_json(200, merge_members($mm[1], (string) (read_json(1024)['avec'] ?? '')));
+    if ($ap === '/rapprochement' && $m === 'POST') send_json(200, bank_reconcile(read_json(4 * 1024 * 1024)));
 
     if ($ap === '/messages' && $m === 'GET') send_json(200, list_messages());
     if (preg_match('~^/messages/([\w-]{1,60})$~', $ap, $mm)) {

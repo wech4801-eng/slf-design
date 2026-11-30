@@ -71,7 +71,7 @@
     </section>
 
     <section class="section" aria-labelledby="h-site">
-      <h2 id="h-site">Alertes et adhésion en ligne</h2>
+      <h2 id="h-site">Alertes, HelloAsso et bulletin</h2>
       <form id="site-form" novalidate style="max-width:560px">
         <div class="notice notice-error" id="site-error" role="alert" hidden><svg class="i" aria-hidden="true"><use href="icons.svg?v=1#triangle-alert"></use></svg><div id="site-error-text"></div></div>
         <label class="check" style="display:flex;gap:10px;align-items:center;margin-bottom:12px;cursor:pointer"><input type="checkbox" name="alerteActive" style="width:22px;height:22px;accent-color:var(--green)"><span>Recevoir un e-mail à chaque message du formulaire de contact</span></label>
@@ -85,6 +85,33 @@
           <button class="btn btn-secondary" type="button" id="bulletin-add">Envoyer le bulletin (PDF)</button>
           <button class="btn btn-ghost danger" type="button" id="bulletin-remove" hidden>Retirer le bulletin du site</button></div>
         <button class="btn btn-primary" type="submit" id="site-save">Enregistrer</button>
+      </form>
+    </section>
+
+    <section class="section" aria-labelledby="h-adh">
+      <h2 id="h-adh">Adhésion en ligne par virement</h2>
+      <p class="lead">Les visiteurs remplissent un formulaire sur la page « Adhérer / Faire un don » : ils reçoivent aussitôt leur numéro d’adhérent (par exemple <strong id="adh-exemple">ASLF-2026-0001</strong>) et les coordonnées bancaires de l’association, avec ce numéro comme référence du virement. Le RIB n’apparaît sur le site qu’après l’inscription, et il n’est écrit nulle part ailleurs que dans ces réglages.</p>
+      <form id="adh-form" novalidate style="max-width:560px">
+        <div class="notice notice-error" id="adh-error" role="alert" hidden><svg class="i" aria-hidden="true"><use href="icons.svg?v=1#triangle-alert"></use></svg><div id="adh-error-text"></div></div>
+        <div class="notice notice-warn" id="adh-etat" hidden><svg class="i" aria-hidden="true"><use href="icons.svg?v=1#info"></use></svg><div id="adh-etat-text"></div></div>
+        <label class="field"><span>Titulaire du compte</span><input class="input" name="ribTitulaire" maxlength="70" autocomplete="off" placeholder="Nom exact du titulaire, comme sur le RIB">
+          <small class="hint">Recopiez-le exactement comme sur le RIB : la banque de la personne qui paie vérifie désormais que ce nom correspond bien à l’IBAN.</small></label>
+        <label class="field"><span>IBAN</span><input class="input" name="ribIban" maxlength="42" autocomplete="off" spellcheck="false" placeholder="FR76 …">
+          <small class="hint">27 caractères pour un compte en France. Le site vérifie la clé de contrôle avant d’enregistrer.</small></label>
+        <div class="grid-2">
+          <label class="field"><span>BIC (facultatif)</span><input class="input" name="ribBic" maxlength="11" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span>Banque (facultatif)</span><input class="input" name="ribBanque" maxlength="80" autocomplete="off"></label>
+          <label class="field"><span>Cotisation par mois (€)</span><input class="input" name="cotisationMensuelle" type="number" min="1" max="100" step="1">
+            <small class="hint" id="adh-annuel">Soit 120 € pour ceux qui règlent l’année en une fois.</small></label>
+          <label class="field"><span>Début des numéros</span><input class="input" name="numeroPrefixe" maxlength="8" autocomplete="off" spellcheck="false" style="text-transform:uppercase">
+            <small class="hint">2 à 8 lettres. Les numéros déjà attribués ne changent pas.</small></label>
+        </div>
+        <label class="field"><span>Les adhésions réglées pour l’année et faites à partir de…</span>
+          <select class="select" name="anneeSuivanteDes"><option value="9">septembre</option><option value="10">octobre</option><option value="11">novembre</option><option value="12">décembre</option><option value="0">jamais : toujours l’année en cours</option></select>
+          <small class="hint">… valent pour l’année suivante : par exemple, 120 € réglés en octobre 2026 couvrent toute l’année 2027. Le paiement par mois, lui, commence le mois de l’adhésion.</small></label>
+        <label class="check" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;cursor:pointer"><input type="checkbox" name="rappelsActifs" style="width:22px;height:22px;flex:none;accent-color:var(--green)"><span>Envoyer les rappels par e-mail : 15 jours après une inscription sans virement, et chaque mois de janvier pour renouveler la cotisation réglée à l’année (le virement permanent, lui, continue tout seul)</span></label>
+        <label class="check" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:18px;cursor:pointer"><input type="checkbox" name="adhesionActive" style="width:22px;height:22px;flex:none;accent-color:var(--green)"><span><strong>Ouvrir l’adhésion en ligne</strong> sur la page « Adhérer / Faire un don »</span></label>
+        <button class="btn btn-primary" type="submit" id="adh-save">Enregistrer</button>
       </form>
     </section>
 
@@ -220,7 +247,62 @@
         return api('PUT', '/api/admin/reglages', { alerteActive: f.alerteActive.checked, alerteEmail: f.alerteEmail.value.trim(),
           helloassoAdhesion: f.helloassoAdhesion.value.trim(), helloassoDon: f.helloassoDon.value.trim(), ...extra });
       }
-      api('GET', '/api/admin/reglages').then(showSettings).catch((e) => toast(e.message, 'error'));
+      api('GET', '/api/admin/reglages').then((r) => { showSettings(r); showAdh(r); }).catch((e) => toast(e.message, 'error'));
+
+      // Adhésion en ligne : RIB de l'association, montant, numéros d'adhérent
+      const adhForm = $('#adh-form');
+      function ibanOk(iban) {
+        if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban) || (iban.startsWith('FR') && iban.length !== 27)) return false;
+        const s = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+        let r = 0;
+        for (let i = 0; i < s.length; i += 7) r = Number(String(r) + s.slice(i, i + 7)) % 97;
+        return r === 1;
+      }
+      function showAdh(r) {
+        const f = adhForm;
+        f.ribTitulaire.value = r.ribTitulaire || '';
+        f.ribIban.value = r.ribIban || '';
+        f.ribBic.value = r.ribBic || '';
+        f.ribBanque.value = r.ribBanque || '';
+        f.cotisationMensuelle.value = r.cotisationMensuelle || 10;
+        showAnnual();
+        f.numeroPrefixe.value = r.numeroPrefixe || 'ASLF';
+        f.anneeSuivanteDes.value = String(r.anneeSuivanteDes ?? 9);
+        f.rappelsActifs.checked = !!r.rappelsActifs;
+        f.adhesionActive.checked = !!r.adhesionActive;
+        $('#adh-exemple').textContent = `${r.numeroPrefixe || 'ASLF'}-${new Date().getFullYear()}-0001`;
+        $('#adh-etat').hidden = false;
+        $('#adh-etat').className = 'notice ' + (r.adhesionOuverte ? 'notice-info' : 'notice-warn');
+        $('#adh-etat-text').innerHTML = r.adhesionOuverte
+          ? `<strong>Adhésion en ligne ouverte</strong>Cotisation : ${esc(String(r.cotisationMensuelle))} € par mois ou ${esc(String(r.cotisationAnnuelle))} € par an. <a href="../bulletin-adhesion.html#adherer-en-ligne" target="_blank" rel="noopener">Voir le formulaire sur le site</a>.`
+          : '<strong>Adhésion en ligne fermée</strong>Le formulaire n’apparaît pas sur le site. Renseignez le titulaire et l’IBAN, cochez « Ouvrir l’adhésion en ligne », puis enregistrez.';
+      }
+      function showAnnual() {
+        const n = parseInt(adhForm.cotisationMensuelle.value, 10);
+        $('#adh-annuel').textContent = n > 0 ? `Soit ${12 * n} € pour ceux qui règlent l’année en une fois.` : 'Montant en euros, par mois.';
+      }
+      adhForm.cotisationMensuelle.addEventListener('input', showAnnual);
+      adhForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = adhForm;
+        const err = (m, field) => { $('#adh-error-text').textContent = m; $('#adh-error').hidden = false; if (field) field.focus(); };
+        $('#adh-error').hidden = true;
+        const iban = f.ribIban.value.replace(/[\s.-]+/g, '').toUpperCase();
+        if (iban && !ibanOk(iban)) return err('Cet IBAN n’est pas valide : vérifiez chaque caractère sur le RIB de l’association.', f.ribIban);
+        if (f.adhesionActive.checked && (!iban || !f.ribTitulaire.value.trim())) return err('Pour ouvrir l’adhésion en ligne, indiquez le titulaire du compte et l’IBAN.', iban ? f.ribTitulaire : f.ribIban);
+        const btn = $('#adh-save');
+        setBusy(btn, true, 'Enregistrement…');
+        try {
+          const r = await api('PUT', '/api/admin/reglages', {
+            ribTitulaire: f.ribTitulaire.value.trim(), ribIban: iban, ribBic: f.ribBic.value.trim(), ribBanque: f.ribBanque.value.trim(),
+            cotisationMensuelle: Number(f.cotisationMensuelle.value), numeroPrefixe: f.numeroPrefixe.value.trim().toUpperCase(),
+            anneeSuivanteDes: Number(f.anneeSuivanteDes.value), rappelsActifs: f.rappelsActifs.checked, adhesionActive: f.adhesionActive.checked,
+          });
+          showAdh(r);
+          toast(r.adhesionOuverte ? 'Réglages enregistrés : l’adhésion en ligne est ouverte.' : 'Réglages enregistrés.');
+        } catch (ex) { err(ex.message); }
+        finally { setBusy(btn, false); }
+      });
       siteForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         $('#site-error').hidden = true;

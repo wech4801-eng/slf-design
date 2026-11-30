@@ -8,13 +8,38 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="admin.css?v=1">
+  <style>
+    .num { font: 600 15px/1.2 ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
+    .cotis-detail { display: block; font-size: 14px; color: var(--ink-3); margin-top: 4px; }
+    .pill-pending { background: #e7eefb; color: #1f4b99; }
+    #table td:nth-child(2) { min-width: 200px; }
+    #table td:nth-child(5) { min-width: 170px; }
+    #table td.actions { white-space: normal; }
+    #table td.actions .btn { margin: 2px 0; }
+    .tag-double { white-space: nowrap; display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--amber-tint); color: var(--amber); font-size: 13px; font-weight: 700; }
+    .histo { list-style: none; padding: 0; margin: 0 0 20px; border: 1px solid var(--rule); border-radius: 10px; }
+    .histo li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+    .histo li:last-child { border-bottom: 0; }
+    .numero-fiche { margin: -4px 0 16px; color: var(--ink-2); }
+    .histo-versements { display: block; margin-top: 3px; color: var(--ink-2); font-size: 13px; }
+    dialog.large { width: min(980px, calc(100vw - 32px)); }
+    .rap-zone { max-height: 52vh; overflow: auto; border: 1px solid var(--rule); border-radius: 10px; }
+    .rap-zone .table td, .rap-zone .table th { padding: 8px 10px; font-size: 15px; vertical-align: top; }
+    .rap-zone .table th { position: sticky; top: 0; background: var(--surface); z-index: 1; }
+    .rap-lib { max-width: 360px; word-break: break-word; }
+    .etat-ok { color: var(--green-ink); font-weight: 700; }
+    .etat-a-verifier { color: var(--amber); font-weight: 700; }
+    .etat-deja, .etat-inconnu { color: var(--ink-3); }
+    .etat-enregistre { color: var(--green-ink); }
+    @media (max-width: 720px) { .rap-zone .table thead { display: table-header-group; } .rap-zone .table, .rap-zone .table tbody { display: table; } .rap-zone .table tr { display: table-row; } .rap-zone .table td { display: table-cell; } }
+  </style>
 </head>
 <body data-page="membres">
   <main class="page">
     <div class="page-head">
       <div>
         <h1>Les membres</h1>
-        <p>La liste des adhérents de l’association. Elle n’est jamais visible sur le site public.</p>
+        <p>La liste des adhérents de l’association. Elle n’est jamais visible sur le site public. Chaque membre reçoit automatiquement un numéro d’adhérent, qui sert aussi de référence pour ses virements.</p>
       </div>
       <button class="btn btn-primary btn-big" type="button" id="add">
         <svg class="i" aria-hidden="true"><use href="icons.svg?v=1#plus"></use></svg>Ajouter un membre
@@ -25,14 +50,23 @@
       <label class="search">
         <span class="sr-only">Chercher un membre</span>
         <svg class="i" aria-hidden="true"><use href="icons.svg?v=1#search"></use></svg>
-        <input class="input" type="search" id="q" placeholder="Chercher par nom, ville, e-mail…" autocomplete="off">
+        <input class="input" type="search" id="q" placeholder="Chercher par nom, numéro, ville, e-mail…" autocomplete="off">
       </label>
       <label class="sr-only" for="filter">Cotisation</label>
       <select class="select" id="filter" style="width:auto">
         <option value="">Toutes les cotisations</option>
         <option value="À jour">Cotisation à jour</option>
+        <option value="Paiement attendu">Paiement attendu</option>
         <option value="En retard">Cotisation en retard</option>
+        <option value="Non concerné">Non concerné</option>
+        <option value="doublon">Inscrits deux fois ?</option>
       </select>
+      <button class="btn btn-secondary" type="button" id="bank">
+        <svg class="i" aria-hidden="true"><use href="icons.svg?v=1#upload"></use></svg>Rapprocher un relevé bancaire
+      </button>
+      <a class="btn btn-secondary" href="carte.html?tous=a-jour">
+        <svg class="i" aria-hidden="true"><use href="icons.svg?v=1#id-card"></use></svg>Cartes des membres à jour
+      </a>
       <button class="btn btn-secondary" type="button" id="export">
         <svg class="i" aria-hidden="true"><use href="icons.svg?v=1#download"></use></svg>Télécharger la liste (Excel)
       </button>
@@ -40,8 +74,8 @@
     <p class="hint" id="summary" aria-live="polite"></p>
 
     <table class="table" id="table">
-      <thead><tr><th>Nom</th><th>Contact</th><th>Ville</th><th>Cotisation</th><th><span class="sr-only">Actions</span></th></tr></thead>
-      <tbody id="rows"><tr><td colspan="5"><div class="skeleton" style="height:48px"></div></td></tr></tbody>
+      <thead><tr><th>N°</th><th>Nom</th><th>Contact</th><th>Ville</th><th>Cotisation</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6"><div class="skeleton" style="height:48px"></div></td></tr></tbody>
     </table>
   </main>
 
@@ -49,6 +83,8 @@
     <form id="form" method="dialog" novalidate>
       <div class="dlg-body">
         <h2 id="dlg-title">Ajouter un membre</h2>
+        <p class="numero-fiche" id="dlg-numero" hidden></p>
+        <div class="notice notice-warn" id="dlg-double" hidden><svg class="i" aria-hidden="true"><use href="icons.svg?v=1#triangle-alert"></use></svg><div id="dlg-double-text"></div></div>
         <div class="notice notice-error" id="form-error" role="alert" hidden><svg class="i" aria-hidden="true"><use href="icons.svg?v=1#triangle-alert"></use></svg><div id="form-error-text"></div></div>
         <div class="grid-2">
           <label class="field"><span>Prénom</span><input class="input" name="prenom" autocomplete="off" maxlength="80"></label>
@@ -63,10 +99,18 @@
             </select></label>
           <label class="field"><span>Cotisation</span>
             <select class="select" name="cotisation">
-              <option>À jour</option><option>En retard</option><option>Non concerné</option>
+              <option>À jour</option><option>Paiement attendu</option><option>En retard</option><option>Non concerné</option>
+            </select></label>
+          <label class="field"><span>Paiement de la cotisation</span>
+            <select class="select" name="rythme">
+              <option value="mensuel">Chaque mois</option><option value="annuel">Une fois par an</option>
             </select></label>
         </div>
         <label class="field"><span>Notes</span><textarea class="textarea" name="notes" rows="2" maxlength="2000"></textarea></label>
+        <div id="dlg-histo" hidden>
+          <span class="label">Cotisations</span>
+          <ul class="histo" id="histo"></ul>
+        </div>
       </div>
       <div class="dlg-actions">
         <button class="btn btn-secondary" type="button" id="cancel">Annuler</button>
@@ -75,6 +119,49 @@
     </form>
   </dialog>
 
+  <dialog id="pay-dlg">
+    <form id="pay-form" method="dialog" novalidate>
+      <div class="dlg-body">
+        <h2 id="pay-title">Paiement reçu</h2>
+        <p id="pay-intro">La fiche passe en « À jour » et la date du paiement est notée dans l’historique.</p>
+        <div class="notice notice-error" id="pay-error" role="alert" hidden><svg class="i" aria-hidden="true"><use href="icons.svg?v=1#triangle-alert"></use></svg><div id="pay-error-text"></div></div>
+        <div class="grid-2">
+          <label class="field"><span>Année de la cotisation</span><input class="input" name="annee" type="number" min="1990" max="2999" required></label>
+          <label class="field"><span>Date de réception</span><input class="input" name="date" type="date" required></label>
+          <label class="field"><span>Montant reçu (€)</span><input class="input" name="recu" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+          <label class="field"><span>dont don (€)</span><input class="input" name="don" type="number" min="0" step="1" placeholder="0"></label>
+          <label class="field"><span>Moyen de paiement</span>
+            <select class="select" name="mode"><option value="virement">Virement</option><option value="chèque">Chèque</option><option value="espèces">Espèces</option><option value="HelloAsso">HelloAsso</option><option value="autre">Autre</option></select></label>
+          <label class="field"><span>Cotisation due pour l’année (€)</span><input class="input" name="montant" type="number" min="0" step="1">
+            <small class="hint">Seulement pour une cotisation réduite.</small></label>
+        </div>
+      </div>
+      <div class="dlg-actions">
+        <button class="btn btn-secondary" type="button" id="pay-cancel">Annuler</button>
+        <button class="btn btn-primary" type="submit" id="pay-save">Enregistrer le paiement</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="bank-dlg" class="large">
+    <div class="dlg-body">
+      <h2>Rapprocher un relevé bancaire</h2>
+      <p>Sur le site de la banque, téléchargez les opérations du compte de l’association au format <strong>CSV</strong> (ou « Excel / tableur »), puis choisissez le fichier ici. Le site retrouve chaque virement grâce au numéro d’adhérent écrit dans son libellé. Rien n’est enregistré avant que vous cliquiez sur « Enregistrer ».</p>
+      <p><label class="btn btn-secondary" style="cursor:pointer"><svg class="i" aria-hidden="true"><use href="icons.svg?v=1#upload"></use></svg>Choisir le fichier du relevé<input type="file" id="bank-file" accept=".csv,.txt,text/csv,text/plain" class="sr-only"></label> <span class="hint" id="bank-name" style="display:inline"></span></p>
+      <div class="notice notice-error" id="bank-error" role="alert" hidden><svg class="i" aria-hidden="true"><use href="icons.svg?v=1#triangle-alert"></use></svg><div id="bank-error-text"></div></div>
+      <p class="hint" id="bank-summary" aria-live="polite"></p>
+      <div class="rap-zone" id="bank-zone" hidden>
+        <table class="table">
+          <thead><tr><th><span class="sr-only">Enregistrer</span></th><th>Date</th><th>Libellé du virement</th><th>Montant</th><th>Adhérent</th><th>État</th></tr></thead>
+          <tbody id="bank-rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn btn-secondary" type="button" id="bank-close">Fermer</button>
+      <button class="btn btn-primary" type="button" id="bank-apply" disabled>Enregistrer les paiements cochés</button>
+    </div>
+  </dialog>
 
   <script src="admin.js?v=1"></script>
   <script>
@@ -82,49 +169,116 @@
       const { api, toast, dialog, icon, esc, frDate, setBusy, $ } = window.ASLF;
       let members = [];
       let editing = null;
+      let paying = null;
       const dlg = $('#dlg');
       const form = $('#form');
       const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
       const fullName = (m) => [m.prenom, m.nom].filter(Boolean).join(' ') || '—';
+      const euros = (n) => `${Number(n || 0).toLocaleString('fr-FR')} €`;
+      const cotis = (m) => (Array.isArray(m.cotisations) ? m.cotisations : []).slice().sort((a, b) => a.annee - b.annee);
+      const lastPaid = (m) => cotis(m).filter((c) => c.statut === 'reçue').pop();
+      const pending = (m) => cotis(m).find((c) => c.statut === 'attendue');
+      // Cotisation : 10 € par mois (virement permanent) ou 120 € pour l'année ; montants lus dans Réglages
+      let tarif = { mensuel: 10, annuel: 120 };
+      const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+      const monthly = (m) => m.rythme === 'mensuel';
+      const paidOf = (c) => (c.paye != null ? Number(c.paye) : c.statut === 'reçue' ? Number(c.montant || 0) : 0);
+      const covers = (c) => (c.statut === 'reçue' ? 12 : Math.max(0, Math.min(12, (c.debut || 1) - 1 + Math.floor(paidOf(c) / (c.mensuel || tarif.mensuel) + 1e-9))));
+      function paidThrough(m) {
+        const c = cotis(m).filter((x) => paidOf(x) > 0 || x.statut === 'reçue').pop();
+        const n = c ? covers(c) : 0;
+        return n ? `${MOIS[n - 1]} ${c.annee}` : '';
+      }
+      const shortDate = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
+      const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
       function filtered() {
         const q = norm($('#q').value.trim());
         const f = $('#filter').value;
-        return members.filter((m) => (!f || m.cotisation === f) &&
-          (!q || norm([m.prenom, m.nom, m.email, m.telephone, m.ville, m.notes].join(' ')).includes(q)));
+        return members.filter((m) => (!f || (f === 'doublon' ? (m.doublon || []).length > 0 : m.cotisation === f)) &&
+          (!q || norm([m.numero, m.prenom, m.nom, m.email, m.telephone, m.ville, m.notes].join(' ')).includes(q)));
+      }
+
+      function cotisCell(m) {
+        const pill = m.cotisation === 'À jour' ? 'pill-online' : m.cotisation === 'En retard' ? 'pill-scheduled' : m.cotisation === 'Paiement attendu' ? 'pill-pending' : 'pill-draft';
+        const p = pending(m);
+        const l = lastPaid(m);
+        const part = cotis(m).filter((c) => c.statut === 'en cours').pop();
+        const through = paidThrough(m);
+        const detail = monthly(m)
+          ? `${euros(tarif.mensuel)} par mois · ${through ? `payé jusqu’à ${through}` : p ? `premier virement attendu${p.relanceLe ? ' · rappel envoyé' : ''}` : 'aucun versement'}`
+          : p ? `${p.annee} · ${euros(p.montant + (p.don || 0))} attendus${p.relanceLe ? ' · rappel envoyé' : ''}`
+          : part ? `${part.annee} · ${euros(paidOf(part))} reçus sur ${euros(part.montant)}`
+          : l ? `payée ${l.annee}${l.recueLe ? ` · reçue ${frDate(l.recueLe)}` : ''}` : '';
+        return `<span class="pill ${pill}">${esc(m.cotisation || '—')}</span>${detail ? `<span class="cotis-detail">${esc(detail)}</span>` : ''}`;
       }
 
       function render() {
         const list = filtered();
         const late = members.filter((m) => m.cotisation === 'En retard').length;
+        const wait = members.filter((m) => m.cotisation === 'Paiement attendu').length;
+        const parts = [late && `${late} en retard`, wait && `${wait} paiement${wait > 1 ? 's' : ''} attendu${wait > 1 ? 's' : ''}`].filter(Boolean);
         $('#summary').textContent = members.length
-          ? `${members.length} membre${members.length > 1 ? 's' : ''} au total${late ? `, dont ${late} avec une cotisation en retard` : ''}.`
+          ? `${members.length} membre${members.length > 1 ? 's' : ''} au total${parts.length ? `, dont ${parts.join(' et ')}` : ''}.`
           : '';
         if (!list.length) {
-          $('#rows').innerHTML = `<tr><td colspan="5"><div class="empty-state">${icon('users')}<h2>${members.length ? 'Aucun résultat' : 'Aucun membre pour l’instant'}</h2><p>${members.length ? 'Essayez un autre mot.' : 'Ajoutez le premier membre avec le bouton vert.'}</p></div></td></tr>`;
+          $('#rows').innerHTML = `<tr><td colspan="6"><div class="empty-state">${icon('users')}<h2>${members.length ? 'Aucun résultat' : 'Aucun membre pour l’instant'}</h2><p>${members.length ? 'Essayez un autre mot.' : 'Ajoutez le premier membre avec le bouton vert.'}</p></div></td></tr>`;
           return;
         }
         $('#rows').innerHTML = list.map((m) => {
-          const pill = m.cotisation === 'À jour' ? 'pill-online' : m.cotisation === 'En retard' ? 'pill-scheduled' : 'pill-draft';
           const contact = [
             m.telephone && `<a href="tel:${esc(m.telephone.replace(/\s/g, ''))}">${esc(m.telephone)}</a>`,
             m.email && `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`,
           ].filter(Boolean).join('<br>') || '<span class="muted">—</span>';
+          const p = pending(m);
           return `<tr>
-            <td><span class="name">${esc(fullName(m))}</span><br><span class="muted">${esc(m.statut || 'Membre')}${m.adhesion ? ` · adhésion ${esc(frDate(m.adhesion))}` : ''}</span></td>
+            <td><span class="num">${esc(m.numero || '—')}</span></td>
+            <td><span class="name">${esc(fullName(m))}</span>${(m.doublon || []).length ? '<span class="tag-double">inscrit deux fois ?</span>' : ''}<br><span class="muted">${esc(m.statut || 'Membre')}${m.adhesion ? ` · adhésion ${esc(frDate(m.adhesion))}` : ''}${m.source === 'formulaire' ? ' · inscrit en ligne' : ''}</span></td>
             <td>${contact}</td>
             <td>${esc(m.ville) || '<span class="muted">—</span>'}</td>
-            <td><span class="pill ${pill}">${esc(m.cotisation || '—')}</span></td>
+            <td>${cotisCell(m)}</td>
             <td class="actions">
+              <button class="btn ${p ? 'btn-primary' : 'btn-ghost'}" type="button" data-pay="${esc(m.id)}">${icon('check')}${p ? 'Paiement reçu' : 'Paiement'}</button>
               <button class="btn btn-ghost" type="button" data-edit="${esc(m.id)}">${icon('file-pen')}Modifier</button>
+              <a class="btn btn-ghost" href="carte.html?id=${encodeURIComponent(m.id)}">${icon('id-card')}Carte</a>
               <button class="btn btn-ghost danger" type="button" data-del="${esc(m.id)}">${icon('trash')}Supprimer</button>
             </td></tr>`;
         }).join('');
       }
 
       async function load() {
+        api('GET', '/api/admin/reglages').then((r) => {
+          tarif = { mensuel: r.cotisationMensuelle || 10, annuel: r.cotisationAnnuelle || 12 * (r.cotisationMensuelle || 10) };
+          if (members.length) render();
+        }).catch(() => {});
         try { members = await api('GET', '/api/admin/membres'); render(); }
-        catch (e) { $('#rows').innerHTML = `<tr><td colspan="5"><div class="notice notice-error">${icon('triangle-alert')}<div>${esc(e.message)}</div></div></td></tr>`; }
+        catch (e) { $('#rows').innerHTML = `<tr><td colspan="6"><div class="notice notice-error">${icon('triangle-alert')}<div>${esc(e.message)}</div></div></td></tr>`; }
+      }
+      const replace = (m) => { members = members.map((x) => (x.id === m.id ? m : x)); render(); };
+
+      // ── Fiche ──
+      function histoItem(c) {
+        const vs = Array.isArray(c.versements) ? c.versements : [];
+        const total = euros((c.montant || 0) + (c.don || 0));
+        const don = c.don ? ` dont ${euros(c.don)} de don` : '';
+        const text = c.statut === 'reçue'
+          ? `${c.annee} · ${c.recu ? euros(c.recu) : total}${don} · réglée${c.recueLe ? ' ' + frDate(c.recueLe) : ''}${c.mode && vs.length < 2 ? ' (' + c.mode + ')' : ''}${c.source === 'reprise' ? ' · fiche « À jour » lors de la mise en place' : ''}`
+          : c.statut === 'en cours'
+            ? `${c.annee} · ${euros(paidOf(c))} reçus sur ${euros(c.montant)}${covers(c) ? ` · payé jusqu’à ${MOIS[covers(c) - 1]}` : ''}${don}`
+            : `${c.annee} · ${total}${don} · attendue depuis ${frDate(c.demandeLe)}${c.relanceLe ? ' · rappel envoyé ' + frDate(c.relanceLe) : ''}`;
+        const list = vs.length > 1 ? `<small class="histo-versements">${vs.map((v) => esc(`${shortDate(v.date)} : ${euros(v.report ? v.cotisation : v.recu)}${v.report ? ` (reporté de ${v.report})` : ''}`)).join(' · ')}</small>` : '';
+        const last = vs[vs.length - 1];
+        const btn = c.statut === 'attendue' ? 'Retirer' : last && last.report ? '' : vs.length > 1 ? 'Annuler le dernier versement' : 'Annuler ce paiement';
+        return `<li><span>${esc(text)}${list}</span>${btn ? `<button class="btn btn-ghost danger" type="button" data-cancel="${esc(String(c.annee))}">${btn}</button>` : ''}</li>`;
+      }
+      function showHisto(m) {
+        const list = cotis(m);
+        $('#dlg-histo').hidden = !list.length;
+        $('#histo').innerHTML = list.map(histoItem).join('');
+        const twins = (m.doublon || []).map((n) => members.find((x) => x.numero === n)).filter(Boolean);
+        $('#dlg-double').hidden = !twins.length;
+        $('#dlg-double-text').innerHTML = twins.length ? `<strong>Inscrit deux fois ?</strong>Même adresse e-mail que ${twins.map((t) => `${esc(t.numero)} (${esc(fullName(t))})`).join(', ')}.
+          <div class="actions">${twins.map((t) => `<button class="btn btn-secondary" type="button" data-merge="${esc(t.id)}">Réunir avec ${esc(t.numero)}</button>`).join('')}</div>` : '';
       }
 
       function open(m) {
@@ -132,7 +286,10 @@
         form.reset();
         $('#form-error').hidden = true;
         $('#dlg-title').textContent = m ? `Modifier : ${fullName(m)}` : 'Ajouter un membre';
-        if (m) for (const [k, v] of Object.entries(m)) if (form.elements[k]) form.elements[k].value = v || '';
+        $('#dlg-numero').hidden = !(m && m.numero);
+        $('#dlg-numero').innerHTML = m && m.numero ? `Numéro d’adhérent : <span class="num">${esc(m.numero)}</span>` : '';
+        if (m) for (const [k, v] of Object.entries(m)) if (form.elements[k] && typeof v !== 'object') form.elements[k].value = v || '';
+        if (m) showHisto(m); else { $('#dlg-histo').hidden = true; $('#dlg-double').hidden = true; }
         dlg.showModal();
         form.elements.prenom.focus();
       }
@@ -145,10 +302,9 @@
         const btn = $('#save');
         setBusy(btn, true, 'Enregistrement…');
         try {
-          if (editing) await api('PUT', `/api/admin/membres/${encodeURIComponent(editing.id)}`, data);
-          else await api('POST', '/api/admin/membres', data);
+          const saved = editing ? await api('PUT', `/api/admin/membres/${encodeURIComponent(editing.id)}`, data) : await api('POST', '/api/admin/membres', data);
           dlg.close();
-          toast(editing ? 'Fiche du membre enregistrée.' : 'Membre ajouté.');
+          toast(editing ? 'Fiche du membre enregistrée.' : `Membre ajouté : numéro ${saved.numero}.`);
           await load();
         } catch (ex) {
           $('#form-error-text').textContent = ex.message;
@@ -156,13 +312,82 @@
         } finally { setBusy(btn, false); }
       });
 
+      $('#histo').addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-cancel]');
+        if (!b || !editing) return;
+        const ok = await dialog({ title: `Annuler le dernier paiement de ${b.dataset.cancel} ?`, text: 'À utiliser seulement si le paiement a été enregistré par erreur.', ok: 'Oui, annuler', danger: true });
+        if (!ok) return;
+        try {
+          const m = await api('DELETE', `/api/admin/membres/${encodeURIComponent(editing.id)}/cotisations/${encodeURIComponent(b.dataset.cancel)}`);
+          editing = m; replace(m); showHisto(m); form.elements.cotisation.value = m.cotisation || '';
+          toast('Paiement annulé.');
+        } catch (ex) { toast(ex.message, 'error'); }
+      });
+
+      $('#dlg-double').addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-merge]');
+        if (!b || !editing) return;
+        const other = members.find((x) => x.id === b.dataset.merge);
+        const ok = await dialog({ title: 'Réunir les deux fiches ?', text: `${fullName(editing)} (${editing.numero}) et ${fullName(other)} (${other.numero}) ne feront plus qu’une seule fiche : la plus ancienne et son numéro sont gardés, avec les cotisations des deux.`, ok: 'Oui, réunir' });
+        if (!ok) return;
+        try {
+          const m = await api('POST', `/api/admin/membres/${encodeURIComponent(editing.id)}/fusionner`, { avec: other.id });
+          dlg.close(); toast(`Fiches réunies sous le numéro ${m.numero}.`); await load();
+        } catch (ex) { toast(ex.message, 'error'); }
+      });
+
+      // ── Paiement reçu ──
+      const payDlg = $('#pay-dlg');
+      const payForm = $('#pay-form');
+      function openPay(m) {
+        paying = m;
+        payForm.reset();
+        $('#pay-error').hidden = true;
+        const p = pending(m);
+        const y = new Date().getFullYear();
+        $('#pay-title').textContent = `Paiement reçu : ${fullName(m)}`;
+        $('#pay-intro').textContent = `${m.numero ? m.numero + ' · ' : ''}` + (monthly(m)
+          ? `paiement par mois (${euros(tarif.mensuel)}) : chaque versement s’ajoute à l’année, la fiche reste « À jour » tant que le mois précédent est réglé.`
+          : 'la fiche passe en « À jour » et le paiement est noté dans l’historique.');
+        const l = lastPaid(m);
+        const part = cotis(m).filter((c) => c.statut === 'en cours').pop();
+        if (monthly(m)) {
+          payForm.elements.annee.value = p ? p.annee : y;
+          payForm.elements.recu.value = tarif.mensuel + (p && p.don ? p.don : 0);
+        } else {
+          payForm.elements.annee.value = p ? p.annee : part ? part.annee : (l ? Math.max(l.annee + 1, y) : y);
+          payForm.elements.recu.value = p ? p.montant + (p.don || 0) : part ? Math.max(0, part.montant - paidOf(part)) : tarif.annuel;
+        }
+        payForm.elements.montant.value = '';
+        payForm.elements.montant.placeholder = String(p ? p.montant : tarif.annuel);
+        payForm.elements.don.value = p && p.don ? p.don : '';
+        payForm.elements.date.value = today();
+        payDlg.showModal();
+        payForm.elements.date.focus();
+      }
+      $('#pay-cancel').addEventListener('click', () => payDlg.close());
+      payForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(payForm));
+        const btn = $('#pay-save');
+        setBusy(btn, true, 'Enregistrement…');
+        try {
+          const m = await api('POST', `/api/admin/membres/${encodeURIComponent(paying.id)}/paiement`, data);
+          payDlg.close(); replace(m);
+          toast(`Paiement de ${euros(data.recu)} enregistré pour ${fullName(m)}.`);
+        } catch (ex) { $('#pay-error-text').textContent = ex.message; $('#pay-error').hidden = false; }
+        finally { setBusy(btn, false); }
+      });
+
       $('#rows').addEventListener('click', async (e) => {
+        const pay = e.target.closest('[data-pay]');
+        if (pay) return openPay(members.find((m) => m.id === pay.dataset.pay));
         const ed = e.target.closest('[data-edit]');
         if (ed) return open(members.find((m) => m.id === ed.dataset.edit));
         const del = e.target.closest('[data-del]');
         if (!del) return;
         const m = members.find((x) => x.id === del.dataset.del);
-        const ok = await dialog({ title: 'Supprimer ce membre ?', text: `La fiche de ${fullName(m)} sera effacée définitivement.`, ok: 'Oui, supprimer', danger: true });
+        const ok = await dialog({ title: 'Supprimer ce membre ?', text: `La fiche de ${fullName(m)} (${m.numero || 'sans numéro'}) sera effacée définitivement, avec l’historique de ses cotisations.`, ok: 'Oui, supprimer', danger: true });
         if (!ok) return;
         try { await api('DELETE', `/api/admin/membres/${encodeURIComponent(m.id)}`); toast('Membre supprimé.'); await load(); }
         catch (ex) { toast(ex.message, 'error'); }
@@ -171,17 +396,93 @@
       $('#q').addEventListener('input', render);
       $('#filter').addEventListener('change', render);
 
+      // ── Rapprochement avec le relevé bancaire ──
+      const bankDlg = $('#bank-dlg');
+      let csvText = '';
+      let lines = [];
+      const ETATS = { ok: 'Reconnu', 'a-verifier': 'À vérifier', deja: 'Déjà enregistré', inconnu: 'Non reconnu', enregistre: 'Enregistré ✓' };
+      function bankError(msg) { $('#bank-error-text').textContent = msg; $('#bank-error').hidden = !msg; }
+      function renderBank(r) {
+        lines = r.lignes || [];
+        const ok = lines.filter((l) => l.etat === 'ok').length;
+        const check = lines.filter((l) => l.etat === 'a-verifier').length;
+        $('#bank-summary').textContent = `${r.credits} virement${r.credits > 1 ? 's' : ''} reçu${r.credits > 1 ? 's' : ''} dans le fichier : ${ok} reconnu${ok > 1 ? 's' : ''}${check ? `, ${check} à vérifier (décochés)` : ''}.${r.enregistres ? ` ${r.enregistres} paiement${r.enregistres > 1 ? 's' : ''} enregistré${r.enregistres > 1 ? 's' : ''}.` : ''}`;
+        $('#bank-zone').hidden = !lines.length;
+        $('#bank-rows').innerHTML = lines.map((l) => {
+          const can = l.etat === 'ok' || l.etat === 'a-verifier';
+          return `<tr>
+            <td>${can ? `<input type="checkbox" data-hash="${esc(l.empreinte)}" ${l.etat === 'ok' ? 'checked' : ''} aria-label="Enregistrer ce paiement" style="width:20px;height:20px;accent-color:var(--green)">` : ''}</td>
+            <td style="white-space:nowrap">${esc(frDate(l.date))}</td>
+            <td class="rap-lib">${esc(l.libelle)}</td>
+            <td style="white-space:nowrap">${esc(euros(l.montant))}</td>
+            <td>${l.membre ? `<span class="num">${esc(l.membre.numero)}</span><br>${esc(l.membre.nom)}${l.annee ? `<br><small class="muted">cotisation ${esc(String(l.annee))}</small>` : ''}` : '<span class="muted">—</span>'}</td>
+            <td><span class="etat-${esc(l.etat)}">${esc(ETATS[l.etat] || l.etat)}</span>${l.note ? `<small class="hint">${esc(l.note)}</small>` : ''}</td></tr>`;
+        }).join('');
+        updateApply();
+      }
+      function updateApply() {
+        const n = bankDlg.querySelectorAll('[data-hash]:checked').length;
+        $('#bank-apply').disabled = !n;
+        $('#bank-apply').textContent = n ? `Enregistrer ${n} paiement${n > 1 ? 's' : ''}` : 'Enregistrer les paiements cochés';
+      }
+      $('#bank-rows').addEventListener('change', updateApply);
+      // Les banques françaises exportent souvent en Windows-1252 : on essaie UTF-8, sinon on bascule
+      async function readCsv(file) {
+        const buf = await file.arrayBuffer();
+        try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+        catch (e) { return new TextDecoder('windows-1252').decode(buf); }
+      }
+      $('#bank').addEventListener('click', () => {
+        csvText = ''; lines = [];
+        $('#bank-file').value = ''; $('#bank-name').textContent = ''; $('#bank-summary').textContent = '';
+        $('#bank-zone').hidden = true; bankError(''); updateApply();
+        bankDlg.showModal();
+      });
+      $('#bank-close').addEventListener('click', () => bankDlg.close());
+      $('#bank-file').addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        bankError('');
+        if (file.size > 3 * 1024 * 1024) { bankError('Fichier trop lourd : choisissez une période plus courte (quelques mois).'); return; }
+        $('#bank-name').textContent = file.name;
+        $('#bank-summary').textContent = 'Lecture du relevé…';
+        try {
+          csvText = await readCsv(file);
+          renderBank(await api('POST', '/api/admin/rapprochement', { csv: csvText }));
+        } catch (ex) { $('#bank-summary').textContent = ''; bankError(ex.message); }
+      });
+      $('#bank-apply').addEventListener('click', async () => {
+        const hashes = [...bankDlg.querySelectorAll('[data-hash]:checked')].map((c) => c.dataset.hash);
+        if (!hashes.length) return;
+        const btn = $('#bank-apply');
+        setBusy(btn, true, 'Enregistrement…');
+        try {
+          const r = await api('POST', '/api/admin/rapprochement', { csv: csvText, appliquer: true, lignes: hashes });
+          renderBank(r);
+          toast(`${r.enregistres} paiement${r.enregistres > 1 ? 's' : ''} enregistré${r.enregistres > 1 ? 's' : ''}.`);
+          await load();
+        } catch (ex) { bankError(ex.message); }
+        finally { setBusy(btn, false); updateApply(); }
+      });
+
       // Fichier CSV lisible directement par Excel (séparateur « ; », accents conservés)
       $('#export').addEventListener('click', () => {
         if (!members.length) { toast('La liste est vide.', 'error'); return; }
-        const cols = [['prenom', 'Prénom'], ['nom', 'Nom'], ['telephone', 'Téléphone'], ['email', 'E-mail'], ['ville', 'Ville'], ['statut', 'Rôle'], ['cotisation', 'Cotisation'], ['adhesion', 'Adhésion'], ['notes', 'Notes']];
+        const cols = [['numero', 'N° adhérent'], ['prenom', 'Prénom'], ['nom', 'Nom'], ['telephone', 'Téléphone'], ['email', 'E-mail'], ['ville', 'Ville'], ['statut', 'Rôle'],
+          ['cotisation', 'Cotisation'], [(m) => (monthly(m) ? 'par mois' : 'à l’année'), 'Paiement'], [(m) => paidThrough(m), 'Payé jusqu’à'],
+          [(m) => (lastPaid(m) || {}).annee, 'Dernière année réglée'], [(m) => (cotis(m).filter((c) => c.recueLe).pop() || {}).recueLe, 'Date du dernier paiement'],
+          [(m) => { const p = pending(m); if (!p) return '';
+            // Au mois : le premier virement (un mois et le don annoncé), pas le total de l'année
+            return monthly(m) ? `premier virement : ${(p.mensuel || tarif.mensuel) + (p.don || 0)} €` : `${p.annee} (${p.montant + (p.don || 0)} €)`; }, 'Paiement attendu'],
+          ['adhesion', 'Adhésion'], [(m) => (m.source === 'formulaire' ? 'formulaire en ligne' : ''), 'Origine'], ['notes', 'Notes']];
         const cell = (v) => {
           let s = String(v == null ? '' : v);
           if (/^[=+\-@]/.test(s)) s = "'" + s; // empêche Excel d'interpréter une formule
           return '"' + s.replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"';
         };
-        const lines = [cols.map((c) => cell(c[1])).join(';'), ...filtered().map((m) => cols.map((c) => cell(m[c[0]])).join(';'))];
-        const blob = new Blob([String.fromCharCode(0xfeff) + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        const get = (m, c) => (typeof c[0] === 'function' ? c[0](m) : m[c[0]]);
+        const lines2 = [cols.map((c) => cell(c[1])).join(';'), ...filtered().map((m) => cols.map((c) => cell(get(m, c))).join(';'))];
+        const blob = new Blob([String.fromCharCode(0xfeff) + lines2.join('\r\n')], { type: 'text/csv;charset=utf-8' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `membres-aslf-${new Date().toISOString().slice(0, 10)}.csv`;
