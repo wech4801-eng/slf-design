@@ -52,8 +52,9 @@ function slugify(mixed $s): string
 function clean_image_url(mixed $v): string
 {
     $u = safe_url(str_clean($v, 2000), 'src');
-    if ($u === '') return '';
-    if (preg_match('~^https?:~i', $u) || str_starts_with($u, '/')) return $u;
+    // Images limitées à celles du site (couverture, galerie) : aucune adresse extérieure
+    if ($u === '' || preg_match('~^https?:~i', $u)) return '';
+    if (str_starts_with($u, '/')) return $u;
     return '/' . preg_replace('~^\./~', '', $u);
 }
 

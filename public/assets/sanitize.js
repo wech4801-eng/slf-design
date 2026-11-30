@@ -81,7 +81,8 @@
       if (/^https?:/i.test(href)) html += ' target="_blank" rel="noopener noreferrer"';
     } else if (tag === 'img') {
       const src = safeUrl(attrs.src, 'src');
-      if (!src) return null;
+      // Images limitées à celles du site : une image hébergée ailleurs est retirée
+      if (!src || /^https?:/i.test(src)) return null;
       html += ' src="' + escapeAttr(src) + '" alt="' + escapeAttr(decodeEntities(attrs.alt || '').slice(0, 300)) + '" loading="lazy" decoding="async"';
     } else if (tag === 'iframe') {
       const src = decodeEntities(attrs.src || '').trim();

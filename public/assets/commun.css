@@ -215,3 +215,6 @@ body .step-content a{color:#006830}
   .rdv time { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; padding: 6px 12px; }
   .rdv time span { font-size: 20px; }
 }
+
+/* Pied de page : titres de colonnes en simple texte mis en forme (et non en h4), pour garder un ordre des titres correct */
+.footer-col .footer-titre { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #fff; margin: 0 0 12px; }

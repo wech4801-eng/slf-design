@@ -87,7 +87,8 @@ function san_build_tag(string $tag, array $attrs): ?string
         if (preg_match('~^https?:~i', $href)) $html .= ' target="_blank" rel="noopener noreferrer"';
     } elseif ($tag === 'img') {
         $src = safe_url($attrs['src'] ?? '', 'src');
-        if ($src === '') return null;
+        // Images limitées à celles du site : une image hébergée ailleurs est retirée
+        if ($src === '' || preg_match('~^https?:~i', $src)) return null;
         $alt = mb_substr(san_decode_entities((string) ($attrs['alt'] ?? '')), 0, 300);
         $html .= ' src="' . san_escape_attr($src) . '" alt="' . san_escape_attr($alt) . '" loading="lazy" decoding="async"';
     } elseif ($tag === 'iframe') {

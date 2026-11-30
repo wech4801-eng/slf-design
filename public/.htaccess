@@ -55,9 +55,10 @@ AddDefaultCharset utf-8
   ExpiresByType video/mp4 "access plus 30 days"
   ExpiresByType application/pdf "access plus 30 days"
   ExpiresByType font/woff2 "access plus 1 year"
-  ExpiresByType text/css "access plus 7 days"
-  ExpiresByType text/javascript "access plus 7 days"
-  ExpiresByType application/javascript "access plus 7 days"
+  # CSS et JS : chaque lien porte « ?v=… », recalculé à chaque modification du fichier → 1 an sans risque
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
 </IfModule>
 
 <IfModule mod_deflate.c>

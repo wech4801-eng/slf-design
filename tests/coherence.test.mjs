@@ -35,4 +35,6 @@ test('filtre HTML : attaques bloquées, mise en forme conservée', () => {
   assert.match(out, /<h2>T<\/h2>/);
   assert.equal(toText('Bonjour&nbsp;! <p>x</p>'), 'Bonjour ! x');
   assert.ok(!out.includes('<p>&nbsp;</p>'), 'paragraphe vide retiré');
+  const imgs = sanitize('<p><img src="https://exemple.com/x.jpg" alt="a"><img src="/uploads/2026/11/x.jpg" alt="b"></p>');
+  assert.ok(!imgs.includes('exemple.com') && imgs.includes('/uploads/2026/11/x.jpg'), 'seules les images du site sont gardées');
 });
