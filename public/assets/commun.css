@@ -46,7 +46,7 @@
 
 /* Prochains rendez-vous (accueil) */
 .rdv-list { display: grid; gap: 14px; grid-template-columns: 1fr; max-width: 900px; margin: 0 auto; }
-@media (min-width: 700px) { .rdv-list { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .rdv-list { grid-template-columns: 1fr 1fr; } }
 .rdv { display: flex; gap: 16px; align-items: center; background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
 .rdv time { flex: 0 0 auto; min-width: 70px; text-align: center; border-radius: 10px; padding: 8px 6px; background: #e8f5ee; color: #006830; font-weight: 800; line-height: 1.1; }
 .rdv time span { display: block; font-size: 26px; }
@@ -208,3 +208,10 @@ body .step-content a{color:#006830}
 .telechargements .format { flex: 0 0 auto; min-width: 52px; padding: 4px 8px; border-radius: 6px; text-align: center; font-size: 12px; font-weight: 800; color: #fff; background: #00843D; }
 .telechargements small { display: block; color: #5c636a; font-size: 13px; }
 .note-discrete { font-size: 13.5px; color: #5c636a; line-height: 1.6; }
+
+/* Prochains rendez-vous sur téléphone : la date au-dessus du texte, qui prend toute la largeur */
+@media (max-width: 560px) {
+  .rdv { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .rdv time { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; padding: 6px 12px; }
+  .rdv time span { font-size: 20px; }
+}

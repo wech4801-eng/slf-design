@@ -116,7 +116,7 @@ test('contenus livrés : galerie, films, actualités, livre', { skip }, async ()
   }
   const news = (await req('GET', '/news.html')).data;
   assert.match(news, /id="slf-actus"/);
-  assert.equal((news.match(/<article data-cat=/g) || []).length, 15, '15 actualités du Somaliland');
+  assert.equal((news.match(/<article data-cat=/g) || []).length, 24, '24 actualités du Somaliland (15 + 9 brèves de novembre 2026)');
   const histoire = (await req('GET', '/connaitre-somaliland.html')).data;
   assert.match(histoire, /documents\/somaliland-histoire-et-memoire\.pdf/);
   const pdf = await fetch(BASE + '/documents/somaliland-histoire-et-memoire.pdf', { method: 'HEAD' });
@@ -609,4 +609,36 @@ test('date de l’événement d’un article et carte d’adhérent', { skip: sk
     await req('POST', '/api/logout');
     cookie = '';
   }
+});
+
+test('contenus du 30/11 : nouvelles pages, menu, brèves, mentions, bulletin, mot du Président', { skip }, async () => {
+  for (const [p, txt] of [['/france-somaliland.html', 'Laas Geel, une découverte française'], ['/memoire.html', 'Rapport Gersony'.toLowerCase()],
+    ['/revue-de-presse.html', 'La presse francophone sur le Somaliland'], ['/en.html', '€10 a month'], ['/so.html', '10 yuuro bishii']]) {
+    const r = await req('GET', p);
+    assert.equal(r.status, 200, p);
+    assert.ok(r.data.toLowerCase().includes(txt.toLowerCase()), p + ' : ' + txt);
+  }
+  const home = (await req('GET', '/')).data;
+  for (const href of ['france-somaliland.html', 'memoire.html', 'revue-de-presse.html', 'en.html', 'so.html']) assert.ok(home.includes('href="' + href + '"'), 'lien ' + href);
+  assert.ok(home.includes('"telephone": "+33 6 64 15 76 58"') && home.includes('"streetAddress": "21 Robert Desnos"'), 'fiche Google complète');
+  assert.ok(home.includes('Une année historique pour notre communauté'), 'extrait du mot du Président');
+  const news = (await req('GET', '/news.html')).data;
+  assert.ok(news.includes('mise à jour le 30 novembre 2026') && news.includes('Un rapport au Congrès américain maintient la position officielle'), 'brèves de novembre');
+  const diplo = (await req('GET', '/diplomatie.html')).data;
+  assert.ok(diplo.includes('Les grandes dates, de 1960 à 2026') && !diplo.includes('Rapport de l\'Union Africaine'), 'Diplomatie refaite, rapport attribué à Crisis Group');
+  const connaitre = (await req('GET', '/connaitre-somaliland.html')).data;
+  assert.ok(!connaitre.includes('autoproclam') && !connaitre.includes('30 % du chemin') && connaitre.includes('424,5 millions'), 'Connaître à jour');
+  const mentions = (await req('GET', '/mentions-legales.html')).data;
+  assert.ok(mentions.includes('+370 645 03378') && mentions.includes('id="photos"') && mentions.includes('id="donnees"'), 'mentions légales complètes');
+  const liens = (await req('GET', '/liens-utiles.html')).data;
+  assert.ok(liens.includes('slnec.net') && liens.includes('vérifiés le 30 novembre 2026'), 'liens utiles');
+  const adh = (await req('GET', '/bulletin-adhesion.html')).data;
+  const lien = /href="(\/fichiers\/[^"]+\.pdf)"/.exec(adh);
+  assert.ok(lien, 'bulletin en ligne');
+  const pdf = Buffer.from(await (await fetch(BASE + lien[1])).arrayBuffer());
+  assert.ok(pdf.length > 250000 && pdf.length < 320000, 'nouveau bulletin (10 € par mois ou 120 € par an)');
+  const prez = (await req('GET', '/api/articles/les-mots-du-president-mr-egal-omar')).data;
+  assert.ok(prez.content.includes('Il y a trente-cinq ans') && !prez.content.includes('2020 à 2024'), 'mot du Président 2026');
+  const sitemap = (await req('GET', '/sitemap.xml')).data;
+  assert.ok(sitemap.includes('/memoire.html') && sitemap.includes('/revue-de-presse.html'), 'plan du site');
 });
